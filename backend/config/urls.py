@@ -11,6 +11,10 @@ urlpatterns = [
             [
                 path("health/", include("apps.common.urls")),
                 path("auth/", include("apps.accounts.urls")),
+                path("auth/", include("apps.authorization.urls")),
+                path("store/", include("apps.store.urls")),
+                path("catalog/", include("apps.catalog.urls")),
+                path("inventory/", include("apps.inventory.urls")),
             ]
         ),
     ),

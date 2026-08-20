@@ -1,15 +1,33 @@
 from django.urls import path
-from rest_framework_simplejwt.views import (
-    TokenBlacklistView,
-    TokenObtainPairView,
+
+from .views import (
+    LoginView,
+    LogoutView,
+    PasswordResetConfirmView,
+    PasswordResetRequestView,
+    ProfileView,
+    RegisterView,
     TokenRefreshView,
+    VerifyEmailView,
 )
 
-from .views import CurrentUserView
-
 urlpatterns = [
-    path("login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    path("logout/", TokenBlacklistView.as_view(), name="token_blacklist"),
-    path("me/", CurrentUserView.as_view(), name="current_user"),
+    path("register/", RegisterView.as_view(), name="auth-register"),
+    path("login/", LoginView.as_view(), name="auth-login"),
+    path("refresh/", TokenRefreshView.as_view(), name="auth-refresh"),
+    path("logout/", LogoutView.as_view(), name="auth-logout"),
+    path("verify-email/", VerifyEmailView.as_view(), name="auth-verify-email"),
+    path("password-reset/", PasswordResetRequestView.as_view(), name="auth-password-reset"),
+    path(
+        "password-reset-confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="auth-password-reset-confirm",
+    ),
+    path(
+        "password-reset/confirm/",
+        PasswordResetConfirmView.as_view(),
+        name="auth-password-reset-confirm-alt",
+    ),
+    path("profile/", ProfileView.as_view(), name="auth-profile"),
+    path("me/", ProfileView.as_view(), name="auth-me"),
 ]

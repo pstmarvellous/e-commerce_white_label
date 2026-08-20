@@ -1,5 +1,9 @@
+import secrets
+from datetime import timedelta
+
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
+from django.utils import timezone
 
 from apps.common.models import TimeStampedModel
 
@@ -76,3 +80,49 @@ class Address(TimeStampedModel):
 
     def __str__(self):
         return f"{self.full_name}, {self.street_address_1}, {self.city}"
+
+
+class EmailVerificationToken(TimeStampedModel):
+    """Token for email address verification."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="verification_tokens")
+    token = models.CharField(max_length=128, unique=True, db_index=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Email Verification Token"
+        verbose_name_plural = "Email Verification Tokens"
+
+    @classmethod
+    def generate(cls, user: User, hours_valid: int = 24) -> "EmailVerificationToken":
+        token = secrets.token_urlsafe(48)
+        expires_at = timezone.now() + timedelta(hours=hours_valid)
+        return cls.objects.create(user=user, token=token, expires_at=expires_at)
+
+    @property
+    def is_valid(self) -> bool:
+        return not self.is_used and timezone.now() < self.expires_at
+
+
+class PasswordResetToken(TimeStampedModel):
+    """Token for secure password reset."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="password_reset_tokens")
+    token = models.CharField(max_length=128, unique=True, db_index=True)
+    expires_at = models.DateTimeField()
+    is_used = models.BooleanField(default=False)
+
+    class Meta:
+        verbose_name = "Password Reset Token"
+        verbose_name_plural = "Password Reset Tokens"
+
+    @classmethod
+    def generate(cls, user: User, hours_valid: int = 1) -> "PasswordResetToken":
+        token = secrets.token_urlsafe(48)
+        expires_at = timezone.now() + timedelta(hours=hours_valid)
+        return cls.objects.create(user=user, token=token, expires_at=expires_at)
+
+    @property
+    def is_valid(self) -> bool:
+        return not self.is_used and timezone.now() < self.expires_at
