@@ -42,10 +42,13 @@ ALLOWED_STATUS_TRANSITIONS: dict[str, set[str]] = {
     },
     OrderStatus.PAYMENT_CONFIRMED: {
         OrderStatus.PROCESSING,
+        OrderStatus.PACKED,
+        OrderStatus.SHIPPED,
         OrderStatus.CANCELLED,
     },
     OrderStatus.PROCESSING: {
         OrderStatus.PACKED,
+        OrderStatus.SHIPPED,
         OrderStatus.CANCELLED,
     },
     OrderStatus.PACKED: {
