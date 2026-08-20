@@ -1,5 +1,5 @@
 from rest_framework import status
-from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -159,7 +159,7 @@ class AdminCategoryListCreateView(APIView):
     """Admin endpoint to list all categories or create a new category."""
 
     permission_classes = (CanManageProducts,)
-    parser_classes = (MultiPartParser, FormParser)
+    parser_classes = (JSONParser, MultiPartParser, FormParser)
 
     def get(self, request: Request) -> Response:
         categories = get_categories_list(is_active=None)
@@ -193,7 +193,7 @@ class AdminCategoryDetailView(APIView):
     """Admin endpoint to retrieve, update or delete a category."""
 
     permission_classes = (CanManageProducts,)
-    parser_classes = (MultiPartParser, FormParser)
+    parser_classes = (JSONParser, MultiPartParser, FormParser)
 
     def get(self, request: Request, identifier: str) -> Response:
         category = get_category_by_id_or_slug(identifier=identifier, is_active=None)

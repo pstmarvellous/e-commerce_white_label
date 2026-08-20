@@ -13,6 +13,15 @@ def get_inventory_for_variant(variant_id: str) -> Inventory:
             .get(variant_id=variant_id)
         )
     except Inventory.DoesNotExist as err:
+        from apps.catalog.models import ProductVariant
+
+        variant = ProductVariant.objects.filter(id=variant_id).first()
+        if variant:
+            inv, _ = Inventory.objects.get_or_create(
+                variant=variant,
+                defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+            )
+            return inv
         raise InventoryNotFoundError(f"Inventory record for variant '{variant_id}' not found.") from err
 
 

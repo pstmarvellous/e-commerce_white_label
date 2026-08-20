@@ -3,6 +3,7 @@ import uuid
 from decimal import Decimal
 from typing import Any
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
@@ -30,7 +31,7 @@ def _get_payment_instance_locked(payment_or_reference: Any) -> Payment:
     except Payment.DoesNotExist:
         try:
             return Payment.objects.select_for_update().get(id=identifier)
-        except (Payment.DoesNotExist, ValueError) as err:
+        except (Payment.DoesNotExist, ValueError, ValidationError) as err:
             raise PaymentNotFoundError(f"Payment '{identifier}' not found.") from err
 
 

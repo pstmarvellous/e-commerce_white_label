@@ -22,12 +22,11 @@ def _get_inventory_instance_locked(variant_or_inventory: Any) -> Inventory:
     if isinstance(variant_or_inventory, Inventory):
         return Inventory.objects.select_for_update().get(id=variant_or_inventory.id)
     if isinstance(variant_or_inventory, ProductVariant):
-        try:
-            return Inventory.objects.select_for_update().get(variant=variant_or_inventory)
-        except Inventory.DoesNotExist as err:
-            raise InventoryNotFoundError(
-                f"Inventory record for variant '{variant_or_inventory.sku}' does not exist."
-            ) from err
+        inventory, created = Inventory.objects.select_for_update().get_or_create(
+            variant=variant_or_inventory,
+            defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+        )
+        return inventory
 
     # UUID or string identifier
     identifier = str(variant_or_inventory)
@@ -37,6 +36,13 @@ def _get_inventory_instance_locked(variant_or_inventory: Any) -> Inventory:
         try:
             return Inventory.objects.select_for_update().get(variant_id=identifier)
         except Inventory.DoesNotExist as err:
+            variant = ProductVariant.objects.filter(id=identifier).first()
+            if variant:
+                inventory, _ = Inventory.objects.select_for_update().get_or_create(
+                    variant=variant,
+                    defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+                )
+                return inventory
             raise InventoryNotFoundError(f"Inventory for '{identifier}' not found.") from err
 
 
