@@ -1,0 +1,120 @@
+TASK: Implement Phase 15 — Customer Storefront.
+
+Build a polished, reusable storefront.
+
+The initial presentation may be optimized for fashion retail, but core UI logic must support other product types.
+
+==================================================
+REQUIRED PAGES
+==================================================
+
+Home
+Shop
+Category
+Product Details
+Search Results
+Cart
+Checkout
+Payment
+Order Confirmation
+Login
+Registration
+Password Reset
+Account Dashboard
+Order History
+Order Details
+Delivery Tracking
+Refund Requests
+Addresses
+Customer Support
+
+==================================================
+STORE CONFIGURATION
+==================================================
+
+Load branding and feature configuration from the backend.
+
+The storefront should adapt to:
+
+- store name
+- logo
+- colors
+- enabled payment methods
+- enabled features
+
+==================================================
+PRODUCT VARIANTS
+==================================================
+
+Render product attributes generically.
+
+Examples:
+
+Clothing:
+
+Size
+Color
+
+Electronics:
+
+Storage
+RAM
+Processor
+
+Do not hard-code a size selector.
+
+==================================================
+SERVER STATE
+==================================================
+
+Use TanStack Query.
+
+Implement:
+
+- loading states
+- error states
+- empty states
+- caching
+- mutation feedback
+
+==================================================
+PERFORMANCE
+==================================================
+
+Implement where appropriate:
+
+- lazy routes
+- pagination
+- debounced search
+- optimized images
+- code splitting
+
+==================================================
+RECOMMENDATIONS
+==================================================
+
+Render recommendation sections returned by the backend.
+
+Do not implement recommendation algorithms in React.
+
+==================================================
+CHATBOT
+==================================================
+
+Integrate the chat widget with the backend chatbot API.
+
+==================================================
+TESTS
+==================================================
+
+Test critical flows:
+
+- browse products
+- search
+- select variant
+- add to cart
+- checkout navigation
+- order history
+- tracking
+
+Return the standard completion report.

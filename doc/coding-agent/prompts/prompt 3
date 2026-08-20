@@ -1,0 +1,166 @@
+TASK: Implement CommerceForge Phase 0 — Project Foundation.
+
+Do not implement catalog, products, payments, orders, delivery, refunds, recommendations, or chatbot functionality.
+
+==================================================
+OBJECTIVE
+==================================================
+
+Create a reliable development foundation for the CommerceForge modular monolith.
+
+==================================================
+BACKEND REQUIREMENTS
+==================================================
+
+1. Initialize Django.
+
+2. Configure:
+
+- environment-based settings
+- development settings
+- production settings
+- test settings
+
+3. Configure PostgreSQL.
+
+4. Configure Django REST Framework.
+
+5. Configure API versioning under:
+
+/api/v1/
+
+6. Create a health endpoint.
+
+Example:
+
+GET /api/v1/health/
+
+7. Configure CORS appropriately for local development.
+
+8. Configure Redis.
+
+9. Configure Celery.
+
+10. Create the custom User model now, before the first migration.
+
+Do not implement full authentication flows yet.
+
+11. Configure structured logging.
+
+12. Configure basic exception handling.
+
+13. Configure OpenAPI documentation.
+
+==================================================
+FRONTEND REQUIREMENTS
+==================================================
+
+1. Initialize React with TypeScript and Vite.
+
+2. Configure:
+
+- TypeScript strict mode
+- React Router
+- TanStack Query
+- Zustand
+- Tailwind CSS
+- ESLint
+- Prettier
+
+3. Create:
+
+src/app/App.tsx
+src/app/router.tsx
+src/app/providers.tsx
+
+4. Create a basic application shell.
+
+5. Configure environment variables.
+
+6. Create a reusable API client foundation.
+
+Do not implement business features.
+
+==================================================
+INFRASTRUCTURE REQUIREMENTS
+==================================================
+
+Create Docker configuration for:
+
+- backend
+- frontend
+- PostgreSQL
+- Redis
+
+Create docker-compose.yml.
+
+The development environment must start successfully with one documented command.
+
+==================================================
+QUALITY REQUIREMENTS
+==================================================
+
+Backend:
+
+- Ruff
+- Black
+- Pytest
+- Pre-commit
+
+Frontend:
+
+- ESLint
+- Prettier
+- TypeScript checking
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create or update:
+
+README.md
+ARCHITECTURE.md
+DEVELOPMENT.md
+AGENTS.md
+SECURITY.md
+.env.example
+
+Document exact commands for:
+
+- starting development
+- running backend tests
+- running frontend checks
+- running migrations
+- starting Celery
+- formatting code
+
+==================================================
+TESTS
+==================================================
+
+Add initial tests for:
+
+- Django project startup
+- health endpoint
+- database connectivity where appropriate
+
+==================================================
+DEFINITION OF DONE
+==================================================
+
+The following must work:
+
+1. Docker environment starts.
+2. Django connects to PostgreSQL.
+3. Django connects to Redis.
+4. Health endpoint returns successfully.
+5. React application starts.
+6. Backend tests pass.
+7. Frontend type checking passes.
+8. Linting passes.
+9. Required documentation exists.
+
+Before implementation, show a concise plan.
+
+After implementation, provide the standard task completion report.

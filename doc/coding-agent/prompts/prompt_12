@@ -1,0 +1,105 @@
+TASK: Implement Phase 9 — Delivery Tracking.
+
+Start with manual delivery tracking while maintaining a provider adapter architecture.
+
+==================================================
+MODELS
+==================================================
+
+Implement:
+
+Shipment
+DeliveryEvent
+
+Design a delivery provider abstraction.
+
+==================================================
+SHIPMENT
+==================================================
+
+Support:
+
+order
+tracking_number
+carrier
+status
+estimated_delivery_date
+shipped_at
+delivered_at
+
+Statuses:
+
+PENDING
+PROCESSING
+PICKED_UP
+IN_TRANSIT
+OUT_FOR_DELIVERY
+DELIVERED
+FAILED
+RETURNED
+
+==================================================
+PROVIDER INTERFACE
+==================================================
+
+Create:
+
+BaseDeliveryProvider
+
+With conceptual operations:
+
+create_shipment(order)
+track_shipment(tracking_number)
+cancel_shipment(shipment)
+
+Implement:
+
+ManualDeliveryProvider
+
+Do not integrate a real logistics provider unless credentials and requirements are available.
+
+==================================================
+CUSTOMER EXPERIENCE
+==================================================
+
+The API must provide a tracking timeline.
+
+Example:
+
+Order Confirmed
+Processing
+Shipped
+In Transit
+Out for Delivery
+Delivered
+
+==================================================
+AUTHORIZATION
+==================================================
+
+Customers can only view their own shipments.
+
+Staff permissions determine who can update shipment status.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- shipment creation
+- tracking number uniqueness
+- delivery events
+- status transitions
+- ownership authorization
+- manual updates
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/delivery.md
+
+Return the standard completion report.

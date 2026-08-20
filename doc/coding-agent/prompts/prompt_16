@@ -1,0 +1,131 @@
+TASK: Implement Phase 13 — Customer Care Chatbot.
+
+The first version must be controlled and tool-based.
+
+==================================================
+SECURITY PRINCIPLE
+==================================================
+
+Do not give the AI model unrestricted database access.
+
+The LLM may request approved application tools.
+
+The backend executes those tools with authorization checks.
+
+==================================================
+CAPABILITIES
+==================================================
+
+Support:
+
+- product questions
+- product search
+- product details
+- shipping policy
+- refund policy
+- order status
+- shipment tracking
+- escalation to human support
+
+==================================================
+ALLOWED TOOLS
+==================================================
+
+Create controlled service-level tools conceptually equivalent to:
+
+search_products()
+get_product_details()
+get_order_status()
+get_shipment_status()
+get_refund_policy()
+get_shipping_policy()
+create_support_ticket()
+
+==================================================
+ARCHITECTURE
+==================================================
+
+React Chat Widget
+↓
+Chat API
+↓
+Chat Service
+↓
+LLM / Intent Layer
+↓
+Authorized Tool Layer
+↓
+Business Services
+↓
+Response
+
+==================================================
+AUTHORIZATION
+==================================================
+
+Order and shipment tools must enforce ownership.
+
+A chatbot must never leak another customer's order information.
+
+==================================================
+HUMAN HANDOFF
+==================================================
+
+When the chatbot cannot resolve a request:
+
+Create Support Ticket
+↓
+Customer Care Queue
+↓
+Human Agent
+
+==================================================
+PERSISTENCE
+==================================================
+
+Design models for:
+
+ChatSession
+ChatMessage
+SupportTicket
+
+Store only what is necessary.
+
+Consider privacy and retention requirements.
+
+==================================================
+AI PROVIDER
+==================================================
+
+Place the LLM provider behind an interface.
+
+Do not couple core chatbot business logic to one AI vendor.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- product search
+- product details
+- authorized order lookup
+- unauthorized order lookup
+- shipment lookup
+- policy response
+- support ticket creation
+- tool validation
+- provider failure
+- human handoff
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/architecture/chatbot.md
+docs/workflows/customer-support.md
+docs/integrations/ai-provider.md
+
+Return the standard completion report.

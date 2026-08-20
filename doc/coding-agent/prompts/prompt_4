@@ -1,0 +1,121 @@
+TASK: Implement Phase 1 — Accounts and Authentication.
+
+First inspect the custom User model and project foundation.
+
+Do not redesign unrelated infrastructure.
+
+==================================================
+REQUIREMENTS
+==================================================
+
+Implement:
+
+1. User registration.
+2. Email and password login.
+3. JWT access tokens.
+4. JWT refresh tokens.
+5. Refresh token rotation.
+6. Logout and token revocation strategy.
+7. Password reset request.
+8. Password reset confirmation.
+9. Email verification architecture.
+10. User profile retrieval.
+11. User profile update.
+12. Account status handling.
+
+==================================================
+CUSTOM USER MODEL
+==================================================
+
+Ensure the model supports:
+
+id
+email
+phone_number
+first_name
+last_name
+is_active
+is_verified
+created_at
+updated_at
+
+Email should be the primary login identity.
+
+==================================================
+API
+==================================================
+
+Implement appropriate endpoints under:
+
+/api/v1/auth/
+
+Expected capabilities:
+
+register
+login
+refresh
+logout
+password-reset
+password-reset-confirm
+verify-email
+profile
+
+Use consistent API response and error formats.
+
+==================================================
+SECURITY
+==================================================
+
+Implement:
+
+- secure password handling using Django mechanisms
+- password validation
+- secure token configuration
+- token expiration
+- refresh token rotation
+- refresh token revocation or blacklisting
+- rate limiting where appropriate
+- enumeration-resistant password reset behavior
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Keep:
+
+HTTP handling → views
+validation → serializers
+business workflows → services
+
+Do not put authentication workflows into large views.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- successful registration
+- duplicate email rejection
+- successful login
+- invalid credentials
+- refresh token rotation
+- logout/revocation
+- password reset request
+- password reset confirmation
+- profile authorization
+- inactive account behavior
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Update:
+
+docs/api/
+docs/architecture/backend.md
+docs/requirements/functional-requirements.md
+
+Do not implement RBAC beyond what authentication requires.
+
+Return the standard completion report.

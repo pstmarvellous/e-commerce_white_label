@@ -1,0 +1,153 @@
+TASK: Implement Phase 8 — Payment Architecture.
+
+Implement the payment abstraction before deeply implementing individual providers.
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Create:
+
+BasePaymentProvider
+PaystackProvider
+StripeProvider
+CashOnDeliveryProvider
+
+The interface should support operations conceptually equivalent to:
+
+initialize_payment(order)
+verify_payment(reference)
+refund_payment(payment, amount)
+
+Adapt method signatures if the existing architecture requires more explicit types.
+
+==================================================
+PAYMENT MODEL
+==================================================
+
+Support:
+
+order
+provider
+reference
+amount
+currency
+status
+provider_response
+paid_at
+
+Statuses:
+
+PENDING
+PROCESSING
+SUCCEEDED
+FAILED
+CANCELLED
+REFUNDED
+PARTIALLY_REFUNDED
+
+==================================================
+PAYSTACK
+==================================================
+
+Implement:
+
+- payment initialization
+- backend verification
+- webhook handling
+- signature validation
+- amount validation
+- currency validation
+- reference validation
+- idempotent event handling
+
+==================================================
+STRIPE
+==================================================
+
+Implement:
+
+- Payment Intent creation
+- confirmation workflow
+- webhook processing
+- signature validation
+- event ID storage
+- idempotent processing
+- refunds
+
+==================================================
+CASH ON DELIVERY
+==================================================
+
+Implement:
+
+- configuration
+- eligibility
+- order workflow
+- payment collection confirmation
+
+Support:
+
+maximum_order_amount
+allowed_delivery_regions
+
+==================================================
+CRITICAL SECURITY
+==================================================
+
+Never:
+
+Frontend says payment succeeded
+↓
+Mark order paid
+
+The backend must verify the provider result.
+
+==================================================
+WEBHOOKS
+==================================================
+
+Implement a durable webhook event model if appropriate.
+
+Store enough information for:
+
+- event identity
+- provider
+- processing status
+- received timestamp
+- payload metadata
+- processing error
+
+Duplicate events must not duplicate business actions.
+
+==================================================
+TESTS
+==================================================
+
+Use mocks/fakes for providers.
+
+Test:
+
+- initialization
+- successful verification
+- failed verification
+- wrong amount
+- wrong currency
+- invalid signature
+- duplicate webhook
+- payment state transitions
+- COD flow
+
+Do not use real credentials in tests.
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/payment.md
+docs/integrations/paystack.md
+docs/integrations/stripe.md
+
+Return the standard completion report.

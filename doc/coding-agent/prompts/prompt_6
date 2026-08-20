@@ -1,0 +1,93 @@
+TASK: Implement Phase 3 — Store Configuration and White-Label Architecture.
+
+==================================================
+OBJECTIVE
+==================================================
+
+Make CommerceForge configurable for multiple future client implementations without rewriting core code.
+
+This is still a single-vendor platform.
+
+Do not implement multi-vendor marketplace functionality.
+
+==================================================
+MODELS
+==================================================
+
+Design and implement:
+
+Store
+StoreBranding
+StoreSettings
+
+Support configuration for:
+
+store_name
+store_description
+currency
+country
+timezone
+support_email
+support_phone
+whatsapp_number
+
+Branding:
+
+logo
+favicon
+primary_color
+secondary_color
+font
+homepage_configuration
+
+Feature flags:
+
+stripe_enabled
+paystack_enabled
+cash_on_delivery_enabled
+delivery_tracking_enabled
+refund_enabled
+chatbot_enabled
+recommendations_enabled
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Avoid putting configuration constants directly into React components.
+
+The frontend should be able to retrieve public store configuration.
+
+Sensitive configuration must never be exposed.
+
+==================================================
+API
+==================================================
+
+Create a public configuration endpoint.
+
+Create protected administration endpoints.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- public configuration access
+- protected configuration access
+- permission enforcement
+- feature flag behavior
+- validation
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Document:
+
+- how to configure a clothing store
+- how to configure an electronics store
+- which settings are safe for public exposure
+
+Return the standard completion report.

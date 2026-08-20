@@ -1,0 +1,118 @@
+TASK: Implement Phase 2 — RBAC and Authorization.
+
+Inspect the accounts implementation before coding.
+
+==================================================
+INITIAL ROLES
+==================================================
+
+SUPER_ADMIN
+STORE_ADMIN
+MANAGER
+CUSTOMER_CARE
+INVENTORY_MANAGER
+CUSTOMER
+
+==================================================
+PERMISSION REQUIREMENTS
+==================================================
+
+Support permissions such as:
+
+products.view
+products.create
+products.update
+products.delete
+
+orders.view
+orders.update
+orders.cancel
+
+inventory.view
+inventory.update
+
+refunds.view
+refunds.approve
+refunds.reject
+
+customers.view
+
+settings.manage
+staff.manage
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Do not spread authorization checks throughout views like:
+
+if user.role == "ADMIN"
+
+Create a centralized authorization mechanism.
+
+The system should support concepts equivalent to:
+
+require_permission(user, permission_code)
+
+Determine whether Django Groups and Permissions, or a thin domain layer on top of them, best fits the existing architecture.
+
+Avoid building an unnecessarily complex custom authorization framework.
+
+==================================================
+OBJECT LEVEL AUTHORIZATION
+==================================================
+
+Design the authorization layer so customer resources can later enforce ownership.
+
+Example:
+
+A customer can view their own order.
+
+A manager may view store orders.
+
+An unauthorized customer cannot access another customer's order.
+
+==================================================
+API REQUIREMENTS
+==================================================
+
+Create permission classes appropriate for DRF.
+
+Ensure authorization failures return correct HTTP status codes.
+
+==================================================
+FRONTEND
+==================================================
+
+Create the foundation for:
+
+- role-aware UI
+- permission-aware route guards
+- hiding unauthorized controls
+
+Do not treat frontend authorization as security.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- role assignment
+- permission assignment
+- permission enforcement
+- unauthorized access
+- forbidden access
+- ownership checks
+- staff access
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create or update:
+
+docs/architecture/authorization.md
+docs/workflows/rbac.md
+
+Return the standard completion report.

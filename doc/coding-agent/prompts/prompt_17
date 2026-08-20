@@ -1,0 +1,135 @@
+TASK: Implement Phase 14 — React Admin Dashboard.
+
+Inspect all backend APIs before implementing duplicate logic.
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Use:
+
+React
+TypeScript
+React Router
+TanStack Query
+React Hook Form
+Zod
+Tailwind CSS
+
+Organize by feature.
+
+Do not create one giant admin application component.
+
+==================================================
+MODULES
+==================================================
+
+Implement the frontend interfaces for:
+
+Dashboard
+Products
+Categories
+Attributes
+Variants
+Inventory
+Orders
+Customers
+Payments
+Refunds
+Deliveries
+Customer Support
+Staff
+Roles
+Permissions
+Notifications
+Store Settings
+Analytics
+
+Implement features incrementally according to available backend APIs.
+
+==================================================
+AUTHORIZATION
+==================================================
+
+Implement:
+
+- protected routes
+- permission-aware navigation
+- permission-aware actions
+
+The backend remains authoritative.
+
+==================================================
+DATA MANAGEMENT
+==================================================
+
+Use TanStack Query for API data.
+
+Use mutations for write operations.
+
+Invalidate or update query caches correctly.
+
+Do not duplicate API state in Zustand.
+
+==================================================
+FORMS
+==================================================
+
+Use:
+
+React Hook Form
+Zod
+
+Provide:
+
+- validation
+- useful error messages
+- loading states
+- submission states
+
+==================================================
+PRODUCT MANAGEMENT
+==================================================
+
+The product UI must support generic attributes.
+
+Do not create clothing-only forms.
+
+An admin should be able to configure:
+
+Clothing:
+Size
+Color
+Material
+
+or:
+
+Electronics:
+RAM
+Storage
+Processor
+
+without frontend code changes.
+
+==================================================
+TESTS
+==================================================
+
+Add appropriate tests for:
+
+- protected routes
+- permission-aware UI
+- important forms
+- validation
+- API states
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Update:
+
+docs/architecture/frontend.md
+docs/workflows/admin.md
+
+Return the standard completion report.

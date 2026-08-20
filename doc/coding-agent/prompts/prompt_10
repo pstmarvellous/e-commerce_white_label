@@ -1,0 +1,138 @@
+TASK: Implement Phase 7 — Checkout and Orders.
+
+This is a critical transactional workflow.
+
+==================================================
+CHECKOUT FLOW
+==================================================
+
+Customer Information
+↓
+Shipping Address
+↓
+Delivery Option
+↓
+Payment Method
+↓
+Order Review
+↓
+Payment
+↓
+Confirmation
+
+==================================================
+CHECKOUT SERVICE
+==================================================
+
+Implement a checkout service that:
+
+1. Validates the cart.
+2. Recalculates prices.
+3. Validates inventory.
+4. Calculates delivery.
+5. Reserves inventory.
+6. Creates the order.
+7. Creates order items.
+8. Creates payment intent/record through the payment domain boundary.
+9. Initiates the selected payment workflow.
+
+Do not implement provider-specific payment logic in this service.
+
+==================================================
+ORDER MODEL
+==================================================
+
+Create an appropriate order structure.
+
+Order statuses:
+
+PENDING
+PAYMENT_PENDING
+PAYMENT_CONFIRMED
+PROCESSING
+PACKED
+SHIPPED
+OUT_FOR_DELIVERY
+DELIVERED
+CANCELLED
+FAILED
+
+==================================================
+STATE MACHINE
+==================================================
+
+Implement explicit allowed transitions.
+
+Do not allow arbitrary status changes.
+
+Example:
+
+PAYMENT_PENDING
+→ PAYMENT_CONFIRMED
+→ PROCESSING
+
+Invalid transitions must raise domain errors.
+
+==================================================
+ORDER SNAPSHOT
+==================================================
+
+Order items must preserve:
+
+product_name
+product_sku
+variant_description
+unit_price
+quantity
+
+Historical orders must remain accurate after product changes.
+
+==================================================
+CANCELLATION
+==================================================
+
+Design order cancellation rules.
+
+Cancellation must consider:
+
+- order status
+- payment status
+- inventory reservation
+- refund requirements
+
+==================================================
+TRANSACTIONS
+==================================================
+
+Critical checkout creation must be atomic.
+
+Avoid sending external notifications before the transaction is successfully committed.
+
+Use an appropriate post-commit event pattern.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- successful checkout
+- price recalculation
+- stock validation
+- insufficient stock
+- order snapshot
+- state transitions
+- invalid transitions
+- cancellation rules
+- transaction rollback behavior
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/checkout.md
+docs/workflows/order.md
+
+Return the standard completion report.

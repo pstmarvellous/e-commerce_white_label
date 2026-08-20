@@ -1,0 +1,181 @@
+TASK: Implement Phase 12 — Modular Recommendation System.
+
+Do not implement machine learning in version one.
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Use a strategy-based recommendation architecture.
+
+Structure:
+
+RecommendationService
+        │
+        ├── SimilarProductsStrategy
+        ├── PopularProductsStrategy
+        ├── RecentlyViewedStrategy
+        └── FrequentlyBoughtTogetherStrategy
+
+Create a common base strategy interface.
+
+Each strategy must be independently testable.
+
+==================================================
+STRATEGY INTERFACE
+==================================================
+
+Design a clean interface conceptually similar to:
+
+get_recommendations(
+    user=None,
+    product=None,
+    limit=10,
+)
+
+Avoid coupling the strategies to HTTP requests.
+
+==================================================
+SIMILAR PRODUCTS
+==================================================
+
+Recommend based on configurable and generic product properties such as:
+
+- category
+- brand
+- price range
+- shared attributes
+
+The algorithm must work for both clothing and electronics.
+
+Do not assume every product has size or color.
+
+==================================================
+RECENTLY VIEWED
+==================================================
+
+Track product views.
+
+Support:
+
+- authenticated users
+- guests where appropriate
+
+Use either user identity or session identity.
+
+Recent interactions should be retrievable efficiently.
+
+==================================================
+POPULAR PRODUCTS
+==================================================
+
+Start with a deterministic approach.
+
+Potential signals:
+
+- completed purchases
+- views
+- cart additions
+- recency
+
+Do not over-engineer the scoring system.
+
+==================================================
+FREQUENTLY BOUGHT TOGETHER
+==================================================
+
+Derive recommendations from completed order history.
+
+Do not query incomplete or cancelled orders as successful purchase data.
+
+==================================================
+CONTEXTS
+==================================================
+
+Do not expose raw algorithm selection as the primary frontend contract.
+
+Support recommendation contexts such as:
+
+HOME_PAGE
+PRODUCT_PAGE
+CART_PAGE
+
+Example:
+
+HOME_PAGE:
+recently viewed
+popular
+
+PRODUCT_PAGE:
+similar products
+frequently bought together
+
+CART_PAGE:
+frequently bought together
+
+==================================================
+API RESPONSE
+==================================================
+
+Design an API capable of returning recommendation sections.
+
+Example conceptual response:
+
+Recently Viewed
+Products: [...]
+
+Popular Products
+Products: [...]
+
+The frontend should be able to render generic recommendation sections.
+
+==================================================
+PERFORMANCE
+==================================================
+
+Use optimized queries.
+
+Avoid N+1 problems.
+
+Add appropriate database indexes.
+
+Design caching boundaries, preferably using Redis where justified.
+
+Do not cache incorrect personalized data under shared cache keys.
+
+==================================================
+FUTURE EXTENSIBILITY
+==================================================
+
+The architecture must allow a future:
+
+PersonalizedStrategy
+
+without changing API contracts significantly.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- base strategy contract
+- similar products
+- recently viewed
+- popular products
+- frequently bought together
+- context resolution
+- empty data behavior
+- exclusion of inactive products
+- exclusion of the currently viewed product where appropriate
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/architecture/recommendations.md
+docs/workflows/recommendations.md
+
+Return the standard completion report.

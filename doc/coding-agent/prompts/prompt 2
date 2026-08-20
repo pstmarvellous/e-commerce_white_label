@@ -1,0 +1,92 @@
+TASK: Audit the CommerceForge repository and prepare an implementation plan.
+
+Do not implement any major feature yet.
+
+Your job is to inspect the current repository and determine its actual state.
+
+==================================================
+REQUIRED ACTIONS
+==================================================
+
+1. Inspect the complete repository structure.
+
+2. Read all root documentation files.
+
+3. Read all files under:
+
+docs/requirements/
+docs/architecture/
+docs/database/
+docs/workflows/
+docs/integrations/
+docs/coding-agent/
+
+4. Identify which parts of the engineering specification are already implemented.
+
+5. Compare the actual repository against the following project phases:
+
+Phase 0 — Foundation
+Phase 1 — Authentication
+Phase 2 — RBAC
+Phase 3 — Store Configuration
+Phase 4 — Catalog
+Phase 5 — Inventory
+Phase 6 — Cart
+Phase 7 — Checkout and Orders
+Phase 8 — Payments
+Phase 9 — Delivery
+Phase 10 — Refunds
+Phase 11 — Notifications and WhatsApp
+Phase 12 — Recommendations
+Phase 13 — Chatbot
+Phase 14 — Admin Frontend
+Phase 15 — Customer Storefront
+Phase 16 — Integration Testing
+Phase 17 — Production Hardening
+
+==================================================
+OUTPUT REQUIRED
+==================================================
+
+Create or update:
+
+docs/coding-agent/project-status.md
+
+The document must contain:
+
+1. Current repository status.
+2. Existing architecture.
+3. Existing backend applications.
+4. Existing frontend features.
+5. Existing database models.
+6. Existing APIs.
+7. Existing integrations.
+8. Existing tests.
+9. Missing documentation.
+10. Missing dependencies.
+11. Architecture risks.
+12. Implementation gaps.
+13. Recommended implementation order.
+14. Dependency graph between phases.
+
+Then create:
+
+docs/coding-agent/implementation-backlog.md
+
+Break the project into small, independently testable tasks.
+
+Each task must include:
+
+Task ID
+Title
+Description
+Dependencies
+Backend changes
+Frontend changes
+Database changes
+Tests required
+Definition of done
+
+Do not begin implementing the backlog.
+
+Return the audit and recommended next task.

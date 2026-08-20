@@ -1,0 +1,157 @@
+TASK: Perform the final CommerceForge engineering audit.
+
+Do not assume the project is complete.
+
+Verify it.
+
+==================================================
+REPOSITORY AUDIT
+==================================================
+
+Compare the implementation against the original CommerceForge engineering specification.
+
+Check every major domain:
+
+Foundation
+Authentication
+RBAC
+Store Configuration
+Catalog
+Generic Attributes
+Variants
+Inventory
+Cart
+Checkout
+Orders
+Payments
+Paystack
+Stripe
+Cash on Delivery
+Delivery
+Refunds
+Notifications
+WhatsApp
+Recommendations
+Chatbot
+Admin Dashboard
+Customer Storefront
+Testing
+Production Hardening
+
+==================================================
+ARCHITECTURE AUDIT
+==================================================
+
+Verify:
+
+- modular monolith boundaries
+- no unnecessary microservices
+- services contain business workflows
+- selectors contain complex reads
+- views are not overloaded
+- serializers are not overloaded
+- external providers are isolated
+- payment logic is not duplicated
+- product architecture is generic
+- recommendation strategies are modular
+- chatbot tools are controlled
+
+==================================================
+SECURITY AUDIT
+==================================================
+
+Verify:
+
+- no secrets in repository
+- JWT behavior
+- authorization
+- ownership checks
+- webhook validation
+- payment verification
+- idempotency
+- rate limiting where needed
+
+==================================================
+DATABASE AUDIT
+==================================================
+
+Verify:
+
+- indexes
+- uniqueness constraints
+- foreign keys
+- historical order snapshots
+- inventory consistency
+- migrations
+- transaction boundaries
+
+==================================================
+TEST AUDIT
+==================================================
+
+Run all tests.
+
+Report:
+
+- total tests
+- passed
+- failed
+- skipped
+- coverage if configured
+
+Do not hide failures.
+
+==================================================
+WHITE-LABEL AUDIT
+==================================================
+
+Demonstrate that the same platform can support:
+
+CONFIGURATION A — Clothing Store
+
+Attributes:
+Size
+Color
+Material
+
+CONFIGURATION B — Electronics Store
+
+Attributes:
+Storage
+RAM
+Processor
+Color
+
+Confirm that neither configuration requires rewriting core catalog code.
+
+==================================================
+FINAL REPORT
+==================================================
+
+Create:
+
+docs/coding-agent/final-engineering-audit.md
+
+Include:
+
+1. Specification coverage percentage.
+2. Completed features.
+3. Missing features.
+4. Architecture deviations.
+5. Security findings.
+6. Test results.
+7. Performance findings.
+8. Known limitations.
+9. Technical debt.
+10. Recommended version 2 roadmap.
+
+Classify every missing or incomplete requirement as:
+
+BLOCKER
+HIGH
+MEDIUM
+LOW
+
+Do not declare the project production-ready if blockers remain.
+
+Return a final executive summary.

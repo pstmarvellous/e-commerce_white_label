@@ -1,0 +1,1648 @@
+# Engineering Guide: Reusable Single-Vendor E-Commerce Platform
+
+## 1. Project Overview
+
+### 1.1 Project Name
+
+**Project Codename:** `CommerceForge`
+
+The final commercial product should be **white-label and configurable**, allowing the same codebase to be customized for multiple clients.
+
+### 1.2 Primary Use Case
+
+The first implementation will target a **single-vendor clothing retailer**.
+
+However, the architecture must make it easy to adapt the platform for:
+
+* Electronics stores
+* Fashion boutiques
+* Shoe stores
+* Phone and computer retailers
+* Furniture stores
+* Beauty and cosmetics retailers
+* Grocery stores with minor modifications
+* Other single-vendor retail businesses
+
+### 1.3 Core Technology Stack
+
+| Layer             | Technology                     |
+| ----------------- | ------------------------------ |
+| Backend           | Django                         |
+| API               | Django REST Framework          |
+| Frontend          | React + TypeScript             |
+| Database          | PostgreSQL                     |
+| Cache             | Redis                          |
+| Background Jobs   | Celery                         |
+| Message Broker    | Redis or RabbitMQ              |
+| Authentication    | JWT + Refresh Tokens           |
+| Object Storage    | S3-compatible storage          |
+| Payments          | Paystack + Stripe              |
+| Communication     | WhatsApp                       |
+| Deployment        | Docker                         |
+| Web Server        | Nginx                          |
+| API Documentation | OpenAPI / Swagger              |
+| Testing           | Pytest + React Testing Library |
+| CI/CD             | GitHub Actions                 |
+| Monitoring        | Sentry + structured logging    |
+
+---
+
+# 2. Engineering Objectives
+
+The platform must be:
+
+1. **Reusable** – customizable for future clients.
+2. **Modular** – features should be isolated into independent Django apps and React modules.
+3. **API-first** – backend should expose a clean REST API.
+4. **Type-safe** – TypeScript on the frontend and typed Python where practical.
+5. **Secure** – secure authentication, authorization, payments, and webhooks.
+6. **Scalable** – capable of handling increased products, customers, and orders.
+7. **Configurable** – client branding and retail-specific features should not require rewriting core business logic.
+8. **Testable** – important business logic must have automated tests.
+9. **Observable** – errors, payment failures, delivery issues, and background job failures must be traceable.
+10. **Coding-agent friendly** – clear specifications, folder boundaries, contracts, and implementation tasks.
+
+---
+
+# 3. High-Level Architecture
+
+```text
+                         ┌──────────────────┐
+                         │   React Client   │
+                         │                  │
+                         │ Customer Store   │
+                         │ Admin Dashboard  │
+                         └────────┬─────────┘
+                                  │
+                           HTTPS / REST API
+                                  │
+                         ┌────────▼─────────┐
+                         │      Nginx       │
+                         └────────┬─────────┘
+                                  │
+                    ┌─────────────▼─────────────┐
+                    │ Django + Django REST API  │
+                    │                           │
+                    │ Auth                      │
+                    │ Products                  │
+                    │ Orders                    │
+                    │ Payments                  │
+                    │ Delivery                  │
+                    │ Refunds                   │
+                    │ Recommendations           │
+                    │ Notifications             │
+                    └──────┬─────────┬──────────┘
+                           │         │
+                  ┌────────▼───┐ ┌──▼────────────┐
+                  │ PostgreSQL │ │ Redis/Celery  │
+                  └────────────┘ └──┬────────────┘
+                                    │
+                     ┌──────────────┼───────────────┐
+                     │              │               │
+                 Paystack         Stripe       WhatsApp API
+```
+
+---
+
+# 4. Repository Structure
+
+Use a **monorepo**.
+
+```text
+commerce-platform/
+│
+├── README.md
+├── CONTRIBUTING.md
+├── ARCHITECTURE.md
+├── DEVELOPMENT.md
+├── SECURITY.md
+├── API.md
+├── CHANGELOG.md
+│
+├── docker-compose.yml
+├── docker-compose.dev.yml
+├── .env.example
+├── Makefile
+│
+├── backend/
+│   ├── manage.py
+│   ├── pyproject.toml
+│   ├── requirements/
+│   │   ├── base.txt
+│   │   ├── development.txt
+│   │   └── production.txt
+│   │
+│   ├── config/
+│   │   ├── settings/
+│   │   │   ├── base.py
+│   │   │   ├── development.py
+│   │   │   ├── production.py
+│   │   │   └── test.py
+│   │   │
+│   │   ├── urls.py
+│   │   ├── celery.py
+│   │   ├── asgi.py
+│   │   └── wsgi.py
+│   │
+│   ├── apps/
+│   │   ├── common/
+│   │   ├── accounts/
+│   │   ├── authorization/
+│   │   ├── store/
+│   │   ├── catalog/
+│   │   ├── inventory/
+│   │   ├── cart/
+│   │   ├── orders/
+│   │   ├── payments/
+│   │   ├── delivery/
+│   │   ├── refunds/
+│   │   ├── notifications/
+│   │   ├── whatsapp/
+│   │   ├── recommendations/
+│   │   ├── chatbot/
+│   │   └── analytics/
+│   │
+│   ├── tests/
+│   │   ├── integration/
+│   │   └── e2e/
+│   │
+│   └── scripts/
+│
+├── frontend/
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   │
+│   └── src/
+│       ├── app/
+│       ├── components/
+│       ├── features/
+│       ├── pages/
+│       ├── hooks/
+│       ├── services/
+│       ├── store/
+│       ├── types/
+│       ├── utils/
+│       └── tests/
+│
+├── docs/
+│   ├── requirements/
+│   ├── architecture/
+│   ├── api/
+│   ├── database/
+│   ├── workflows/
+│   ├── integrations/
+│   ├── coding-agent/
+│   └── decisions/
+│
+└── infrastructure/
+    ├── docker/
+    ├── nginx/
+    └── scripts/
+```
+
+---
+
+# 5. Backend Architecture Rules
+
+Each Django app should follow this structure where appropriate:
+
+```text
+apps/orders/
+│
+├── migrations/
+├── tests/
+│   ├── test_models.py
+│   ├── test_services.py
+│   └── test_api.py
+│
+├── admin.py
+├── apps.py
+├── models.py
+├── selectors.py
+├── services.py
+├── serializers.py
+├── permissions.py
+├── urls.py
+├── views.py
+├── tasks.py
+├── exceptions.py
+└── constants.py
+```
+
+## 5.1 Responsibilities
+
+### Models
+
+Models represent persistent database entities.
+
+Models should not contain large, complicated workflows.
+
+### Services
+
+Business operations must be implemented in service functions.
+
+Examples:
+
+```text
+create_order()
+cancel_order()
+confirm_payment()
+process_refund()
+allocate_inventory()
+update_delivery_status()
+```
+
+### Selectors
+
+Selectors handle complex database reads.
+
+Examples:
+
+```text
+get_customer_orders()
+get_product_details()
+get_order_with_items()
+get_recommended_products()
+```
+
+### Serializers
+
+Responsible for API validation and serialization only.
+
+Avoid placing significant business workflows inside serializers.
+
+### Views
+
+Views should remain thin.
+
+```text
+Request
+   ↓
+Validation
+   ↓
+Service
+   ↓
+Response
+```
+
+---
+
+# 6. Database Design
+
+## 6.1 Core Entities
+
+```text
+User
+ ├── CustomerProfile
+ ├── Address
+ ├── Role
+ └── Permission
+
+Store
+ ├── StoreSettings
+ ├── Branding
+ └── DeliverySettings
+
+Category
+ └── Product
+      ├── ProductVariant
+      ├── ProductImage
+      ├── ProductAttribute
+      ├── Inventory
+      └── ProductRecommendation
+
+Cart
+ └── CartItem
+
+Order
+ ├── OrderItem
+ ├── Payment
+ ├── Shipment
+ ├── DeliveryEvent
+ └── Refund
+
+Notification
+Conversation
+ChatMessage
+```
+
+---
+
+# 7. User and Authentication Module
+
+## 7.1 User Model
+
+Use a custom Django User model from the beginning.
+
+Do not use Django's default User model directly.
+
+Suggested fields:
+
+```text
+id
+email
+phone_number
+first_name
+last_name
+is_active
+is_staff
+is_verified
+created_at
+updated_at
+```
+
+Authentication should support:
+
+* Email + password
+* Phone number where required
+* JWT access token
+* JWT refresh token
+* Logout
+* Password reset
+* Email verification
+* Account activation/deactivation
+
+---
+
+# 8. RBAC Authorization System
+
+## 8.1 Roles
+
+Initial roles:
+
+### Super Admin
+
+Full system control.
+
+### Store Admin
+
+Manage:
+
+* Products
+* Orders
+* Inventory
+* Customers
+* Refunds
+* Delivery
+
+### Manager
+
+Manage operational activities but without full system configuration access.
+
+### Customer Care
+
+Manage:
+
+* Customer communication
+* Chat conversations
+* Order lookup
+* Basic refund requests
+
+### Inventory Manager
+
+Manage:
+
+* Stock
+* Product availability
+* Inventory adjustments
+
+### Customer
+
+Can manage only their own:
+
+* Profile
+* Addresses
+* Cart
+* Orders
+* Refund requests
+
+## 8.2 Permission Design
+
+Do not rely only on hard-coded role checks throughout the application.
+
+Use permission abstractions.
+
+Example:
+
+```python
+can_manage_products(user)
+can_manage_orders(user)
+can_process_refunds(user)
+can_view_customer_data(user)
+```
+
+The API permission layer must enforce authorization independently from the frontend.
+
+---
+
+# 9. Store Configuration and White-Labeling
+
+This is critical for reuse.
+
+Create a `Store` or `StoreSettings` domain.
+
+Configuration should include:
+
+```text
+store_name
+logo
+favicon
+primary_color
+secondary_color
+currency
+country
+timezone
+support_email
+support_phone
+whatsapp_number
+stripe_enabled
+paystack_enabled
+cash_on_delivery_enabled
+delivery_enabled
+refund_enabled
+```
+
+The frontend must retrieve store configuration dynamically.
+
+Do not hard-code:
+
+```text
+Company name
+Logo
+Currency
+WhatsApp number
+Payment methods
+Brand colors
+```
+
+This allows rapid client customization.
+
+---
+
+# 10. Product Catalog Module
+
+## 10.1 Category
+
+Fields:
+
+```text
+id
+name
+slug
+description
+image
+parent_category
+is_active
+```
+
+Support hierarchical categories.
+
+Example:
+
+```text
+Men
+ ├── Shirts
+ ├── Trousers
+ └── Shoes
+```
+
+For electronics:
+
+```text
+Electronics
+ ├── Phones
+ ├── Laptops
+ └── Accessories
+```
+
+---
+
+# 11. Product Model
+
+Core fields:
+
+```text
+id
+name
+slug
+sku
+description
+short_description
+base_price
+sale_price
+currency
+brand
+category
+status
+is_featured
+created_at
+updated_at
+```
+
+Product status:
+
+```text
+DRAFT
+ACTIVE
+INACTIVE
+ARCHIVED
+```
+
+---
+
+# 12. Product Variants
+
+The system must use a generic variant architecture.
+
+Do not hard-code clothing attributes.
+
+Bad:
+
+```text
+ProductSize
+ProductColor
+```
+
+Preferred:
+
+```text
+Product
+ProductAttribute
+ProductAttributeValue
+ProductVariant
+VariantAttributeValue
+```
+
+### Clothing Example
+
+```text
+Size: S
+Size: M
+Size: L
+
+Color: Red
+Color: Blue
+Color: Black
+```
+
+### Electronics Example
+
+```text
+Storage: 128GB
+Storage: 256GB
+
+RAM: 8GB
+RAM: 16GB
+
+Color: Black
+Color: Silver
+```
+
+A variant could be:
+
+```text
+Product: iPhone
+Variant:
+Storage = 256GB
+Color = Black
+```
+
+Or:
+
+```text
+Product: T-Shirt
+Variant:
+Size = Large
+Color = Blue
+```
+
+---
+
+# 13. Product Images
+
+Each product may contain multiple images.
+
+```text
+Product
+ └── ProductImage
+```
+
+Fields:
+
+```text
+image
+alt_text
+position
+is_primary
+```
+
+Variants may optionally have their own images.
+
+---
+
+# 14. Inventory Management
+
+Each variant should have inventory.
+
+Fields:
+
+```text
+variant
+quantity
+reserved_quantity
+available_quantity
+low_stock_threshold
+```
+
+Formula:
+
+```text
+available_quantity =
+quantity - reserved_quantity
+```
+
+Inventory workflow:
+
+```text
+Customer Checkout
+       ↓
+Reserve Inventory
+       ↓
+Payment Successful?
+   YES          NO
+    ↓            ↓
+Confirm Stock   Release Reservation
+```
+
+Avoid overselling.
+
+Use database transactions and row-level locking for inventory-sensitive operations.
+
+---
+
+# 15. Shopping Cart
+
+Support:
+
+### Guest Cart
+
+Temporary cart using:
+
+* Cookie
+* Session
+* Browser storage
+
+### Authenticated Cart
+
+Persistent database cart.
+
+Fields:
+
+```text
+Cart
+CartItem
+```
+
+Cart item:
+
+```text
+product
+variant
+quantity
+unit_price
+```
+
+On login:
+
+```text
+Guest Cart
+     +
+User Cart
+     ↓
+Merge Carts
+```
+
+---
+
+# 16. Checkout System
+
+Checkout steps:
+
+```text
+1. Customer Information
+2. Delivery Address
+3. Delivery Method
+4. Payment Method
+5. Order Review
+6. Payment Processing
+7. Order Confirmation
+```
+
+Payment options:
+
+```text
+PAYSTACK
+STRIPE
+CASH_ON_DELIVERY
+```
+
+The frontend must display only enabled methods from store configuration.
+
+---
+
+# 17. Order Management
+
+Order statuses:
+
+```text
+PENDING
+PAYMENT_PENDING
+PAYMENT_CONFIRMED
+PROCESSING
+PACKED
+SHIPPED
+OUT_FOR_DELIVERY
+DELIVERED
+CANCELLED
+REFUND_REQUESTED
+REFUNDED
+FAILED
+```
+
+Order model:
+
+```text
+order_number
+customer
+email
+phone
+shipping_address
+billing_address
+subtotal
+discount_amount
+shipping_cost
+tax_amount
+total_amount
+currency
+status
+payment_status
+delivery_status
+created_at
+```
+
+Order items must preserve historical information.
+
+Never rely exclusively on the current product price.
+
+Store snapshots:
+
+```text
+product_name
+variant_name
+sku
+unit_price
+quantity
+```
+
+---
+
+# 18. Payment Architecture
+
+Create a payment abstraction layer.
+
+```text
+PaymentProvider
+        │
+        ├── PaystackProvider
+        ├── StripeProvider
+        └── CashOnDeliveryProvider
+```
+
+Interface concept:
+
+```python
+class PaymentProvider:
+
+    def initialize_payment(self, order):
+        pass
+
+    def verify_payment(self, reference):
+        pass
+
+    def refund_payment(self, payment, amount):
+        pass
+```
+
+The order service should not contain Paystack-specific logic.
+
+---
+
+# 19. Paystack Integration
+
+Required functionality:
+
+* Initialize payment
+* Verify payment
+* Webhook processing
+* Payment status synchronization
+* Refund support where applicable
+* Idempotency protection
+
+Never mark an order as paid based solely on frontend success.
+
+The backend must verify payment.
+
+Preferred workflow:
+
+```text
+Frontend starts payment
+        ↓
+Paystack
+        ↓
+Customer pays
+        ↓
+Paystack Webhook
+        ↓
+Backend verifies signature
+        ↓
+Backend verifies transaction
+        ↓
+Payment confirmed
+        ↓
+Order confirmed
+```
+
+---
+
+# 20. Stripe Integration
+
+Support:
+
+* Payment Intent
+* Checkout where appropriate
+* Webhooks
+* Payment confirmation
+* Refunds
+
+All webhook handlers must:
+
+1. Verify signatures.
+2. Store webhook event IDs.
+3. Prevent duplicate processing.
+4. Process events transactionally.
+
+---
+
+# 21. Cash on Delivery
+
+Workflow:
+
+```text
+Order Created
+      ↓
+Payment Status = PENDING
+      ↓
+Order Processing
+      ↓
+Delivered
+      ↓
+Customer Pays
+      ↓
+Payment Status = PAID
+```
+
+Admin must be able to configure:
+
+```text
+COD available?
+COD maximum amount
+COD allowed regions
+```
+
+---
+
+# 22. WhatsApp Integration
+
+Create a separate integration module.
+
+```text
+apps/whatsapp/
+```
+
+Responsibilities:
+
+```text
+Send order confirmation
+Send payment confirmation
+Send shipping notification
+Send delivery notification
+Send refund update
+Customer support communication
+```
+
+Create notification templates.
+
+Example:
+
+```text
+ORDER_CREATED
+PAYMENT_CONFIRMED
+ORDER_SHIPPED
+OUT_FOR_DELIVERY
+ORDER_DELIVERED
+REFUND_REQUESTED
+REFUND_COMPLETED
+```
+
+Do not call WhatsApp APIs directly from request-response views.
+
+Instead:
+
+```text
+Business Event
+      ↓
+Create Notification
+      ↓
+Celery Task
+      ↓
+WhatsApp API
+      ↓
+Store Delivery Result
+```
+
+---
+
+# 23. Notification System
+
+Create a generic notification service.
+
+Channels:
+
+```text
+EMAIL
+WHATSAPP
+IN_APP
+SMS (future)
+```
+
+Architecture:
+
+```text
+Notification
+ ├── type
+ ├── channel
+ ├── recipient
+ ├── payload
+ ├── status
+ └── sent_at
+```
+
+The rest of the application should emit events.
+
+Example:
+
+```python
+emit_event("ORDER_CREATED", order_id)
+```
+
+The notification system determines which channels should receive the event.
+
+---
+
+# 24. Delivery and Shipment Tracking
+
+Create a generic delivery architecture.
+
+Entities:
+
+```text
+Shipment
+DeliveryEvent
+DeliveryProvider
+```
+
+Shipment fields:
+
+```text
+tracking_number
+carrier
+status
+estimated_delivery_date
+shipped_at
+delivered_at
+```
+
+Delivery statuses:
+
+```text
+PENDING
+PROCESSING
+PICKED_UP
+IN_TRANSIT
+OUT_FOR_DELIVERY
+DELIVERED
+FAILED
+RETURNED
+```
+
+Delivery events:
+
+```text
+Shipment Created
+Package Picked Up
+In Transit
+Arrived at Facility
+Out for Delivery
+Delivered
+```
+
+The customer should see a timeline.
+
+```text
+✓ Order Confirmed
+✓ Processing
+✓ Shipped
+→ In Transit
+○ Out for Delivery
+○ Delivered
+```
+
+Design the architecture to allow future delivery provider integrations.
+
+---
+
+# 25. Refund Management
+
+Refund process:
+
+```text
+Customer Requests Refund
+        ↓
+Validation
+        ↓
+Admin Review
+        ↓
+Approved / Rejected
+        ↓
+Return Process (optional)
+        ↓
+Payment Refund
+        ↓
+Customer Notification
+```
+
+Refund request fields:
+
+```text
+order
+customer
+reason
+description
+requested_amount
+status
+admin_notes
+created_at
+resolved_at
+```
+
+Statuses:
+
+```text
+REQUESTED
+UNDER_REVIEW
+APPROVED
+REJECTED
+PROCESSING
+COMPLETED
+FAILED
+```
+
+Refund operations must be auditable.
+
+Create an audit log for:
+
+```text
+Refund Requested
+Refund Approved
+Refund Rejected
+Refund Processed
+Refund Failed
+```
+
+---
+
+# 26. Customer Care Chatbot
+
+The chatbot should initially be **hybrid**, not fully autonomous.
+
+The chatbot should answer:
+
+* Product questions
+* Shipping questions
+* Order tracking questions
+* Return policy questions
+* Refund process questions
+* Store information
+
+Architecture:
+
+```text
+Customer
+   ↓
+React Chat Widget
+   ↓
+Chat API
+   ↓
+Intent / AI Layer
+   ↓
+Knowledge Retrieval
+   ↓
+Order / Product Tools
+   ↓
+Response
+```
+
+The chatbot must not have unrestricted database access.
+
+Use controlled tools.
+
+Example:
+
+```text
+get_order_status(order_number)
+search_products(query)
+get_shipping_information()
+get_refund_policy()
+```
+
+The chatbot should support human handoff.
+
+```text
+AI Cannot Resolve
+       ↓
+Create Support Ticket
+       ↓
+Assign Customer Care Agent
+```
+
+---
+
+# 27. Basic Recommendation System
+
+Do not start with complex machine learning.
+
+Implement a rule-based recommendation engine first.
+
+## Phase 1
+
+### Similar Products
+
+Recommend based on:
+
+* Same category
+* Similar price
+* Similar attributes
+
+### Frequently Bought Together
+
+Based on order history.
+
+Example:
+
+```text
+T-Shirt
++
+Jeans
++
+Sneakers
+```
+
+### Recently Viewed
+
+Track product views.
+
+### Popular Products
+
+Calculate based on:
+
+* Purchases
+* Views
+* Conversion rate
+
+---
+
+## Phase 2
+
+Introduce personalized recommendations.
+
+Potential signals:
+
+```text
+Product views
+Cart additions
+Purchases
+Categories
+Search behavior
+```
+
+Architecture:
+
+```text
+RecommendationService
+    │
+    ├── SimilarProductStrategy
+    ├── PopularProductStrategy
+    ├── RecentlyViewedStrategy
+    └── PersonalizedStrategy
+```
+
+---
+
+# 28. Frontend Architecture
+
+Use React with TypeScript.
+
+Suggested feature structure:
+
+```text
+src/
+│
+├── app/
+│   ├── router.tsx
+│   ├── providers.tsx
+│   └── App.tsx
+│
+├── features/
+│   ├── auth/
+│   ├── products/
+│   ├── categories/
+│   ├── cart/
+│   ├── checkout/
+│   ├── orders/
+│   ├── payments/
+│   ├── delivery/
+│   ├── refunds/
+│   ├── chatbot/
+│   └── admin/
+│
+├── components/
+│   ├── ui/
+│   ├── layout/
+│   └── shared/
+│
+├── services/
+│   ├── api-client.ts
+│   └── endpoints/
+│
+├── hooks/
+├── types/
+├── utils/
+└── pages/
+```
+
+Do not organize the entire application purely by file type.
+
+Avoid:
+
+```text
+components/
+pages/
+services/
+models/
+```
+
+containing hundreds of unrelated files.
+
+Prefer feature-oriented organization.
+
+---
+
+# 29. Frontend Pages
+
+## Customer Pages
+
+```text
+Home
+Shop
+Category
+Product Details
+Search
+Cart
+Checkout
+Payment
+Order Confirmation
+Order History
+Order Details
+Order Tracking
+Refund Request
+Account
+Addresses
+Wishlist (optional)
+Customer Support
+```
+
+## Admin Pages
+
+```text
+Dashboard
+Products
+Product Categories
+Product Attributes
+Inventory
+Orders
+Customers
+Payments
+Refunds
+Deliveries
+Notifications
+Customer Support
+Store Settings
+Staff Management
+Roles and Permissions
+Analytics
+```
+
+---
+
+# 30. API Design Standards
+
+Base API:
+
+```text
+/api/v1/
+```
+
+Examples:
+
+```text
+POST   /auth/register/
+POST   /auth/login/
+POST   /auth/refresh/
+POST   /auth/logout/
+
+GET    /products/
+POST   /products/
+GET    /products/{slug}/
+
+GET    /cart/
+POST   /cart/items/
+PATCH  /cart/items/{id}/
+DELETE /cart/items/{id}/
+
+POST   /checkout/
+
+GET    /orders/
+GET    /orders/{order_number}/
+
+POST   /payments/paystack/initialize/
+POST   /payments/stripe/create-intent/
+
+POST   /refunds/
+GET    /refunds/
+
+GET    /shipments/{tracking_number}/
+
+POST   /chat/messages/
+```
+
+---
+
+# 31. API Response Standard
+
+Success:
+
+```json
+{
+  "success": true,
+  "data": {},
+  "message": "Operation completed successfully"
+}
+```
+
+Error:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "OUT_OF_STOCK",
+    "message": "The selected product is no longer available."
+  }
+}
+```
+
+Use consistent error codes.
+
+---
+
+# 32. Work Breakdown Structure
+
+# Phase 0: Project Foundation
+
+## WBS 0.1 Repository Setup
+
+Tasks:
+
+* [ ] Create monorepo.
+* [ ] Create backend directory.
+* [ ] Create frontend directory.
+* [ ] Create docs directory.
+* [ ] Configure Git.
+* [ ] Add `.gitignore`.
+* [ ] Add `.env.example`.
+* [ ] Add README.
+* [ ] Configure Docker.
+* [ ] Configure Docker Compose.
+* [ ] Configure Makefile.
+
+Deliverable:
+
+```text
+Project can run locally with one command.
+```
+
+---
+
+# Phase 1: Backend Foundation
+
+## WBS 1.1 Django Setup
+
+* [ ] Create Django project.
+* [ ] Configure PostgreSQL.
+* [ ] Configure environment variables.
+* [ ] Create custom User model.
+* [ ] Configure Django REST Framework.
+* [ ] Configure JWT authentication.
+* [ ] Configure API versioning.
+* [ ] Configure CORS.
+* [ ] Configure API documentation.
+
+Acceptance criteria:
+
+```text
+Backend starts successfully.
+Database migrations run successfully.
+Health endpoint returns HTTP 200.
+```
+
+---
+
+# Phase 2: Authentication and Authorization
+
+## WBS 2.1 Authentication
+
+* [ ] User registration.
+* [ ] Login.
+* [ ] Logout.
+* [ ] Token refresh.
+* [ ] Password reset.
+* [ ] Email verification.
+* [ ] Account activation.
+
+## WBS 2.2 Authorization
+
+* [ ] Create roles.
+* [ ] Define permissions.
+* [ ] Create permission helpers.
+* [ ] Protect admin APIs.
+* [ ] Write authorization tests.
+
+---
+
+# Phase 3: Store Configuration
+
+* [ ] Store model.
+* [ ] Branding configuration.
+* [ ] Payment configuration.
+* [ ] Delivery configuration.
+* [ ] WhatsApp configuration.
+* [ ] Currency configuration.
+* [ ] Store settings API.
+
+---
+
+# Phase 4: Product Catalog
+
+* [ ] Categories.
+* [ ] Products.
+* [ ] Product attributes.
+* [ ] Attribute values.
+* [ ] Product variants.
+* [ ] Product images.
+* [ ] Product search.
+* [ ] Product filtering.
+* [ ] Product sorting.
+* [ ] Product pagination.
+
+---
+
+# Phase 5: Inventory
+
+* [ ] Inventory model.
+* [ ] Stock adjustments.
+* [ ] Stock reservation.
+* [ ] Reservation expiration.
+* [ ] Low-stock alerts.
+* [ ] Overselling prevention.
+* [ ] Inventory audit log.
+
+---
+
+# Phase 6: Shopping Experience
+
+* [ ] Guest cart.
+* [ ] Authenticated cart.
+* [ ] Cart merging.
+* [ ] Cart validation.
+* [ ] Product quantity validation.
+* [ ] Checkout.
+
+---
+
+# Phase 7: Order Management
+
+* [ ] Create orders.
+* [ ] Order number generation.
+* [ ] Order state machine.
+* [ ] Order items.
+* [ ] Order totals.
+* [ ] Order history.
+* [ ] Admin order management.
+* [ ] Order cancellation.
+
+---
+
+# Phase 8: Payments
+
+## Paystack
+
+* [ ] Payment initialization.
+* [ ] Payment verification.
+* [ ] Webhook handler.
+* [ ] Signature verification.
+* [ ] Idempotency.
+* [ ] Payment records.
+
+## Stripe
+
+* [ ] Payment Intent.
+* [ ] Webhook processing.
+* [ ] Refund integration.
+
+## Cash on Delivery
+
+* [ ] COD configuration.
+* [ ] COD order workflow.
+* [ ] COD payment confirmation.
+
+---
+
+# Phase 9: Delivery
+
+* [ ] Shipment creation.
+* [ ] Tracking number.
+* [ ] Delivery statuses.
+* [ ] Delivery events.
+* [ ] Customer tracking page.
+* [ ] Admin delivery management.
+
+---
+
+# Phase 10: Refunds
+
+* [ ] Refund request.
+* [ ] Refund validation.
+* [ ] Admin review.
+* [ ] Approval.
+* [ ] Rejection.
+* [ ] Payment provider refund.
+* [ ] Refund notifications.
+* [ ] Refund audit logs.
+
+---
+
+# Phase 11: Communication
+
+## WhatsApp
+
+* [ ] WhatsApp provider abstraction.
+* [ ] Message templates.
+* [ ] Background message sending.
+* [ ] Delivery status tracking.
+* [ ] Failure retry.
+
+## Notifications
+
+* [ ] Notification model.
+* [ ] Email channel.
+* [ ] WhatsApp channel.
+* [ ] In-app notification channel.
+* [ ] Event-driven notifications.
+
+---
+
+# Phase 12: Chatbot
+
+* [ ] Chat session.
+*

@@ -1,0 +1,96 @@
+TASK: Implement Phase 16 — Integration and End-to-End Testing.
+
+Do not add major new business features.
+
+The goal is to verify the platform works as a complete system.
+
+==================================================
+BACKEND INTEGRATION TESTS
+==================================================
+
+Test cross-domain workflows.
+
+Required flows:
+
+1. User registration.
+2. Login.
+3. Add products as authorized staff.
+4. Create generic product attributes.
+5. Create variants.
+6. Add inventory.
+7. Customer adds item to cart.
+8. Customer checks out.
+9. Inventory is reserved.
+10. Payment is initiated.
+11. Payment webhook is processed.
+12. Order is confirmed.
+13. Notification is queued.
+14. Shipment is created.
+15. Delivery status changes.
+16. Refund is requested.
+17. Refund is approved or rejected.
+
+==================================================
+E2E FLOWS
+==================================================
+
+Implement browser-level tests for:
+
+Customer:
+
+Register
+Login
+Browse products
+Select variant
+Add to cart
+Checkout
+Payment simulation
+View order
+Track shipment
+Request refund
+Use chatbot
+
+Admin:
+
+Login
+Create product
+Create attributes
+Create variants
+Update inventory
+Manage order
+Update delivery
+Review refund
+
+==================================================
+TEST ENVIRONMENT
+==================================================
+
+Use test or fake implementations for:
+
+Paystack
+Stripe
+WhatsApp
+AI provider
+
+Do not require real credentials for automated tests.
+
+==================================================
+QUALITY
+==================================================
+
+Identify and fix:
+
+- broken integration boundaries
+- N+1 queries
+- missing permissions
+- inconsistent API responses
+- transaction problems
+- duplicate event processing
+
+Create an integration test report.
+
+Update:
+
+docs/coding-agent/integration-status.md
+
+Return the standard completion report.

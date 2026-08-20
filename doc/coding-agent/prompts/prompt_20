@@ -1,0 +1,93 @@
+TASK: Implement Phase 17 — Production Hardening.
+
+Do not redesign functioning business domains without evidence.
+
+==================================================
+SECURITY REVIEW
+==================================================
+
+Audit:
+
+- authentication
+- refresh token handling
+- authorization
+- object-level access
+- password reset
+- webhook signatures
+- payment verification
+- secrets
+- CORS
+- rate limits
+- input validation
+- error information leakage
+
+==================================================
+PERFORMANCE REVIEW
+==================================================
+
+Audit:
+
+- N+1 queries
+- missing indexes
+- unbounded endpoints
+- large serializer payloads
+- expensive recommendation queries
+- caching opportunities
+- Celery tasks
+- external calls in HTTP requests
+
+==================================================
+RELIABILITY
+==================================================
+
+Review:
+
+- payment idempotency
+- webhook idempotency
+- notification retries
+- refund processing
+- inventory consistency
+- transaction boundaries
+- background task failures
+
+==================================================
+OBSERVABILITY
+==================================================
+
+Configure or verify:
+
+- structured logging
+- error monitoring
+- request IDs/correlation IDs where appropriate
+- health checks
+- readiness checks where appropriate
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/production/deployment.md
+docs/production/operations.md
+docs/production/backup-recovery.md
+docs/production/monitoring.md
+
+==================================================
+OUTPUT
+==================================================
+
+Produce:
+
+docs/coding-agent/production-readiness-report.md
+
+Classify findings:
+
+BLOCKER
+HIGH
+MEDIUM
+LOW
+
+Fix blockers and high-priority issues within scope.
+
+Return the standard completion report.

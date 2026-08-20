@@ -1,0 +1,110 @@
+TASK: Implement Phase 11 — Notifications and WhatsApp.
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Business domains should publish business events.
+
+Notification delivery should be handled separately.
+
+Conceptually:
+
+Business Event
+↓
+Notification Created
+↓
+Celery Task
+↓
+Provider
+↓
+Delivery Result Stored
+
+==================================================
+MODELS
+==================================================
+
+Implement an architecture around:
+
+Notification
+NotificationTemplate
+NotificationDelivery
+
+Channels:
+
+WHATSAPP
+EMAIL
+IN_APP
+SMS
+
+Do not implement every provider immediately.
+
+==================================================
+EVENTS
+==================================================
+
+Support events such as:
+
+ORDER_CREATED
+PAYMENT_CONFIRMED
+ORDER_SHIPPED
+OUT_FOR_DELIVERY
+ORDER_DELIVERED
+REFUND_REQUESTED
+REFUND_APPROVED
+REFUND_COMPLETED
+
+==================================================
+WHATSAPP
+==================================================
+
+Create a WhatsApp provider abstraction.
+
+The provider must be isolated from order and payment logic.
+
+External API calls should normally execute asynchronously through Celery.
+
+Implement:
+
+- message request creation
+- sending
+- retries
+- failure recording
+- idempotency where required
+
+Design the system around the official WhatsApp Business Platform integration requirements.
+
+==================================================
+TEMPLATES
+==================================================
+
+Support configurable notification templates.
+
+Avoid hard-coding every notification string into services.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- notification creation
+- event mapping
+- correct recipient
+- provider invocation
+- retry behavior
+- failure recording
+- duplicate event handling
+
+Mock external APIs.
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/integrations/whatsapp.md
+docs/workflows/notifications.md
+
+Return the standard completion report.

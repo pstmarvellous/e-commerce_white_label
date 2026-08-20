@@ -1,0 +1,81 @@
+TASK: Implement Phase 5 — Inventory Management.
+
+Inventory must be safe under concurrent checkout requests.
+
+==================================================
+MODELS
+==================================================
+
+Implement inventory associated primarily with product variants.
+
+Support:
+
+variant
+quantity
+reserved_quantity
+low_stock_threshold
+
+Available quantity is:
+
+quantity - reserved_quantity
+
+==================================================
+OPERATIONS
+==================================================
+
+Implement:
+
+- stock increase
+- stock decrease
+- stock adjustment
+- inventory reservation
+- reservation release
+- inventory confirmation/consumption
+- low stock detection
+- inventory audit log
+
+==================================================
+CONCURRENCY
+==================================================
+
+Critical stock operations must use:
+
+transaction.atomic()
+
+and row-level locking where appropriate.
+
+Do not allow overselling because two requests read the same stock simultaneously.
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Use services for stock mutations.
+
+Do not allow arbitrary direct model updates from unrelated apps.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- reserve available stock
+- reject insufficient stock
+- release reservation
+- confirm reservation
+- stock adjustment
+- low stock
+- concurrent reservation attempts
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/inventory.md
+
+Include transaction and concurrency behavior.
+
+Return the standard completion report.

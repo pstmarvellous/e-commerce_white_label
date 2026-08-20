@@ -1,0 +1,14 @@
+-r base.txt
+
+# Testing & Mocking
+pytest>=8.0.0
+pytest-django>=4.8.0
+pytest-cov>=4.1.0
+factory-boy>=3.3.0
+faker>=23.0.0
+
+# Code Quality & Formatting
+ruff>=0.2.0
+black>=24.0.0
+pre-commit>=3.6.0
+django-debug-toolbar>=4.3.0

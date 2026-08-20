@@ -1,0 +1,110 @@
+TASK: Implement Phase 10 — Refund Management.
+
+==================================================
+CUSTOMER FLOW
+==================================================
+
+Customer
+↓
+Request Refund
+↓
+Eligibility Validation
+↓
+Under Review
+↓
+Approved or Rejected
+↓
+Payment Refund Processing
+↓
+Completed
+
+==================================================
+MODEL
+==================================================
+
+Support:
+
+order
+customer
+reason
+description
+requested_amount
+approved_amount
+status
+admin_notes
+created_at
+resolved_at
+
+Statuses:
+
+REQUESTED
+UNDER_REVIEW
+APPROVED
+REJECTED
+PROCESSING
+COMPLETED
+FAILED
+
+==================================================
+BUSINESS RULES
+==================================================
+
+Design configurable eligibility rules.
+
+Examples may include:
+
+- order status
+- delivery date
+- refund window
+- payment status
+- previous refund amount
+
+Do not hard-code arbitrary business rules where configuration is more appropriate.
+
+==================================================
+REFUND PROCESSING
+==================================================
+
+The refund service should call the payment provider abstraction.
+
+It must not contain Paystack-specific or Stripe-specific logic.
+
+Support:
+
+full refund
+partial refund
+
+where the provider and business rules allow it.
+
+==================================================
+AUDIT LOGGING
+==================================================
+
+All important refund decisions and state changes must be auditable.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- request refund
+- ineligible refund
+- approve
+- reject
+- full refund
+- partial refund
+- provider failure
+- duplicate processing
+- authorization
+- audit logging
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/refund.md
+
+Return the standard completion report.

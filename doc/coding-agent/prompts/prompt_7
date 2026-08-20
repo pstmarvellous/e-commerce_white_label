@@ -1,0 +1,157 @@
+TASK: Implement Phase 4 — Generic Product Catalog and Variants.
+
+This is a critical architecture task.
+
+==================================================
+PRIMARY RULE
+==================================================
+
+Do not hard-code clothing concepts into the catalog.
+
+Do not create columns such as:
+
+size
+color
+ram
+storage
+
+directly on Product.
+
+Use generic attributes and variants.
+
+==================================================
+CORE MODELS
+==================================================
+
+Implement:
+
+Category
+Product
+ProductImage
+ProductAttribute
+ProductAttributeValue
+ProductVariant
+VariantAttributeValue
+
+==================================================
+PRODUCT
+==================================================
+
+Support:
+
+id
+name
+slug
+sku
+description
+short_description
+base_price
+sale_price
+brand
+category
+status
+is_featured
+created_at
+updated_at
+
+Statuses:
+
+DRAFT
+ACTIVE
+INACTIVE
+ARCHIVED
+
+==================================================
+ATTRIBUTE EXAMPLES
+==================================================
+
+Clothing:
+
+Size
+Color
+Material
+
+Electronics:
+
+Storage
+RAM
+Processor
+Color
+
+The same architecture must support both configurations.
+
+==================================================
+VARIANTS
+==================================================
+
+A product variant must support combinations of attribute values.
+
+Example:
+
+T-Shirt:
+
+Size = Large
+Color = Black
+
+Phone:
+
+Storage = 256GB
+RAM = 12GB
+Color = Silver
+
+Each variant should support its own SKU and future inventory association.
+
+==================================================
+CATALOG FEATURES
+==================================================
+
+Implement:
+
+- category browsing
+- product listing
+- product detail
+- product search
+- filtering
+- sorting
+- pagination
+- featured products
+
+Design optimized selectors to avoid N+1 queries.
+
+==================================================
+ADMIN
+==================================================
+
+Implement backend management APIs required for the future admin dashboard.
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- category creation
+- product creation
+- attribute creation
+- attribute values
+- variants
+- duplicate variant combinations
+- slug generation
+- filtering
+- search
+- pagination
+- authorization
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Update:
+
+docs/database/schema.md
+docs/database/entities.md
+docs/api/catalog.md
+
+Include examples for both clothing and electronics.
+
+Return the standard completion report.

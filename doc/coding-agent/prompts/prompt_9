@@ -1,0 +1,97 @@
+TASK: Implement Phase 6 — Shopping Cart.
+
+==================================================
+REQUIREMENTS
+==================================================
+
+Support:
+
+1. Guest carts.
+2. Authenticated user carts.
+3. Add item.
+4. Update quantity.
+5. Remove item.
+6. Clear cart.
+7. Cart merge after login.
+8. Cart totals.
+9. Cart validation.
+
+==================================================
+MODELS
+==================================================
+
+Implement:
+
+Cart
+CartItem
+
+CartItem should reference:
+
+cart
+product
+variant
+quantity
+
+Determine the cleanest guest identification mechanism based on the existing architecture.
+
+==================================================
+IMPORTANT
+==================================================
+
+Cart prices are not authoritative.
+
+At checkout:
+
+- fetch current products
+- fetch current variants
+- validate current prices
+- validate availability
+- recalculate totals
+
+==================================================
+CART MERGE
+==================================================
+
+When a guest logs in:
+
+Guest Cart
++
+Customer Cart
+↓
+Merged Cart
+
+Define predictable duplicate-item behavior.
+
+==================================================
+API
+==================================================
+
+Implement cart APIs under:
+
+/api/v1/cart/
+
+==================================================
+TESTS
+==================================================
+
+Test:
+
+- guest cart
+- authenticated cart
+- add item
+- update quantity
+- invalid variant
+- unavailable item
+- remove item
+- merge carts
+- total calculation
+
+==================================================
+DOCUMENTATION
+==================================================
+
+Create:
+
+docs/workflows/cart.md
+
+Return the standard completion report.
