@@ -37,7 +37,9 @@ def store_admin_user():
 
 @pytest.fixture
 def customer_user():
-    user, _, _ = register_user(email="customer_quality@example.com", password="CustomerPassword123!")
+    user, _, _ = register_user(
+        email="customer_quality@example.com", password="CustomerPassword123!"
+    )
     assign_role_to_user(user=user, role_code=RoleCode.CUSTOMER)
     return user
 
@@ -65,7 +67,9 @@ def product_with_limited_stock():
 
 
 @pytest.mark.django_db
-def test_concurrency_stock_reservation_prevents_overselling(product_with_limited_stock, customer_user):
+def test_concurrency_stock_reservation_prevents_overselling(
+    product_with_limited_stock, customer_user
+):
     """
     Quality Check: Verify that concurrent reservations on limited stock
     guarantee row-level locking integrity and prevent overselling.
@@ -159,7 +163,9 @@ def test_duplicate_webhook_idempotency_guarantee(customer_user):
         },
     }
     raw_body = json.dumps(payload).encode("utf-8")
-    secret_key = getattr(settings, "PAYSTACK_SECRET_KEY", "sk_test_paystack_default_secret_key").encode("utf-8")
+    secret_key = getattr(
+        settings, "PAYSTACK_SECRET_KEY", "sk_test_paystack_default_secret_key"
+    ).encode("utf-8")
     sig = hmac.new(secret_key, raw_body, hashlib.sha512).hexdigest()
 
     headers = {"HTTP_X_PAYSTACK_SIGNATURE": sig}

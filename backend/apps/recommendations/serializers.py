@@ -33,7 +33,11 @@ class RecommendationProductSerializer(serializers.ModelSerializer):
         if not images:
             return None
         primary = next((img for img in images if img.is_primary), images[0])
-        return primary.url if hasattr(primary, "url") else str(primary.image.url if primary.image else None)
+        return (
+            primary.url
+            if hasattr(primary, "url")
+            else str(primary.image.url if primary.image else None)
+        )
 
 
 class RecommendationSectionSerializer(serializers.Serializer):
@@ -43,7 +47,9 @@ class RecommendationSectionSerializer(serializers.Serializer):
 
 
 class RecommendationContextQuerySerializer(serializers.Serializer):
-    context = serializers.ChoiceField(choices=RecommendationContext.CHOICES, default=RecommendationContext.HOME_PAGE)
+    context = serializers.ChoiceField(
+        choices=RecommendationContext.CHOICES, default=RecommendationContext.HOME_PAGE
+    )
     product_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     session_id = serializers.CharField(required=False, allow_blank=True, default="")
     cart_product_ids = serializers.ListField(

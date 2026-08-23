@@ -33,7 +33,9 @@ class InvalidCartOperationError(ApplicationError):
 
 
 class ItemUnavailableError(ApplicationError):
-    def __init__(self, message: str = "One or more items in the cart are unavailable or out of stock."):
+    def __init__(
+        self, message: str = "One or more items in the cart are unavailable or out of stock."
+    ):
         super().__init__(
             message=message,
             code="ITEM_UNAVAILABLE",

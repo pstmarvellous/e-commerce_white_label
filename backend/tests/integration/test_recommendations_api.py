@@ -16,9 +16,27 @@ def api_catalog_setup(db):
     user, _, _ = register_user(email="rec_api_user@example.com", password="RecUserPass123!")
 
     cat = create_category(name="Gadgets")
-    p1 = create_product(name="Smart Watch", sku="SW-01", base_price=Decimal("199.99"), category_id=str(cat.id), status=ProductStatus.ACTIVE)
-    p2 = create_product(name="Fitness Band", sku="FB-02", base_price=Decimal("79.99"), category_id=str(cat.id), status=ProductStatus.ACTIVE)
-    p3 = create_product(name="Smart Ring", sku="SR-03", base_price=Decimal("149.99"), category_id=str(cat.id), status=ProductStatus.ACTIVE)
+    p1 = create_product(
+        name="Smart Watch",
+        sku="SW-01",
+        base_price=Decimal("199.99"),
+        category_id=str(cat.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p2 = create_product(
+        name="Fitness Band",
+        sku="FB-02",
+        base_price=Decimal("79.99"),
+        category_id=str(cat.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p3 = create_product(
+        name="Smart Ring",
+        sku="SR-03",
+        base_price=Decimal("149.99"),
+        category_id=str(cat.id),
+        status=ProductStatus.ACTIVE,
+    )
 
     return {"user": user, "cat": cat, "p1": p1, "p2": p2, "p3": p3}
 
@@ -62,7 +80,9 @@ def test_context_recommendations_product_page_api(api_catalog_setup):
     p1 = api_catalog_setup["p1"]
     client = APIClient()
 
-    res = client.get(f"/api/v1/recommendations/?context={RecommendationContext.PRODUCT_PAGE}&product_id={p1.id}")
+    res = client.get(
+        f"/api/v1/recommendations/?context={RecommendationContext.PRODUCT_PAGE}&product_id={p1.id}"
+    )
     assert res.status_code == status.HTTP_200_OK
     assert res.json()["success"] is True
     assert res.json()["context"] == RecommendationContext.PRODUCT_PAGE

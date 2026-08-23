@@ -8,7 +8,9 @@ class AddressInputSerializer(serializers.Serializer):
     full_name = serializers.CharField(max_length=255, required=True)
     phone_number = serializers.CharField(max_length=30, required=True)
     street_address_1 = serializers.CharField(max_length=255, required=True)
-    street_address_2 = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    street_address_2 = serializers.CharField(
+        max_length=255, required=False, allow_blank=True, default=""
+    )
     city = serializers.CharField(max_length=100, required=True)
     state_or_province = serializers.CharField(max_length=100, required=True)
     postal_code = serializers.CharField(max_length=20, required=True)
@@ -19,7 +21,9 @@ class CheckoutInputSerializer(serializers.Serializer):
     cart_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     guest_token = serializers.UUIDField(required=False, allow_null=True, default=None)
     customer_email = serializers.EmailField(required=True)
-    customer_phone = serializers.CharField(max_length=30, required=False, allow_blank=True, default="")
+    customer_phone = serializers.CharField(
+        max_length=30, required=False, allow_blank=True, default=""
+    )
     shipping_address = AddressInputSerializer(required=True)
     billing_address = AddressInputSerializer(required=False, allow_null=True, default=None)
     delivery_option = serializers.ChoiceField(
@@ -55,7 +59,9 @@ class OrderItemDetailSerializer(serializers.ModelSerializer):
 
 
 class OrderStatusHistorySerializer(serializers.ModelSerializer):
-    changed_by_email = serializers.EmailField(source="changed_by.email", read_only=True, default=None)
+    changed_by_email = serializers.EmailField(
+        source="changed_by.email", read_only=True, default=None
+    )
 
     class Meta:
         model = OrderStatusHistory

@@ -1,4 +1,3 @@
-
 from django.db.models import F, Q, QuerySet
 
 from .exceptions import InventoryNotFoundError, ReservationNotFoundError
@@ -8,9 +7,8 @@ from .models import Inventory, InventoryAuditLog, InventoryReservation
 def get_inventory_for_variant(variant_id: str) -> Inventory:
     """Retrieve inventory record for a product variant."""
     try:
-        return (
-            Inventory.objects.select_related("variant", "variant__product")
-            .get(variant_id=variant_id)
+        return Inventory.objects.select_related("variant", "variant__product").get(
+            variant_id=variant_id
         )
     except Inventory.DoesNotExist as err:
         from apps.catalog.models import ProductVariant
@@ -19,21 +17,27 @@ def get_inventory_for_variant(variant_id: str) -> Inventory:
         if variant:
             inv, _ = Inventory.objects.get_or_create(
                 variant=variant,
-                defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+                defaults={
+                    "quantity": 0,
+                    "reserved_quantity": 0,
+                    "low_stock_threshold": 5,
+                    "is_trackable": True,
+                },
             )
             return inv
-        raise InventoryNotFoundError(f"Inventory record for variant '{variant_id}' not found.") from err
+        raise InventoryNotFoundError(
+            f"Inventory record for variant '{variant_id}' not found."
+        ) from err
 
 
 def get_inventory_by_id(inventory_id: str) -> Inventory:
     """Retrieve inventory record by UUID."""
     try:
-        return (
-            Inventory.objects.select_related("variant", "variant__product")
-            .get(id=inventory_id)
-        )
+        return Inventory.objects.select_related("variant", "variant__product").get(id=inventory_id)
     except Inventory.DoesNotExist as err:
-        raise InventoryNotFoundError(f"Inventory record with ID '{inventory_id}' not found.") from err
+        raise InventoryNotFoundError(
+            f"Inventory record with ID '{inventory_id}' not found."
+        ) from err
 
 
 def list_inventories(
@@ -78,9 +82,8 @@ def list_low_stock_inventories() -> QuerySet[Inventory]:
 def get_reservation_by_id(reservation_id: str) -> InventoryReservation:
     """Retrieve reservation record by UUID."""
     try:
-        return (
-            InventoryReservation.objects.select_related("inventory", "inventory__variant")
-            .get(id=reservation_id)
+        return InventoryReservation.objects.select_related("inventory", "inventory__variant").get(
+            id=reservation_id
         )
     except InventoryReservation.DoesNotExist as err:
         raise ReservationNotFoundError(f"Reservation '{reservation_id}' not found.") from err

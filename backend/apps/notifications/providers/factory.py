@@ -1,4 +1,3 @@
-
 from ..constants import NotificationChannel, NotificationProviderName
 from .base import BaseNotificationProvider
 from .email import EmailNotificationProvider

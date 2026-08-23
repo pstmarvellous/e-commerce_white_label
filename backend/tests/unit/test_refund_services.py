@@ -47,7 +47,12 @@ def refund_setup(db):
     )
     attr = create_attribute(name="Size", code="size")
     val = create_attribute_value(attribute=attr, value="10")
-    var = create_product_variant(product=prod, sku="SS-100-10", base_price=Decimal("120.00"), attribute_value_ids=[str(val.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="SS-100-10",
+        base_price=Decimal("120.00"),
+        attribute_value_ids=[str(val.id)],
+    )
     get_or_create_inventory(variant=var, quantity=10)
 
     cart, _ = get_or_create_cart(user=user)

@@ -46,7 +46,7 @@ export const CategoriesPage: React.FC = () => {
     createCategoryMutation.mutate({
       name,
       description,
-      parent_id: parentId || null,
+      parent_category_id: parentId || null,
     });
   };
 

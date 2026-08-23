@@ -25,7 +25,10 @@ class CashOnDeliveryProvider(BasePaymentProvider):
     def is_order_eligible(self, order: Order) -> tuple[bool, str]:
         max_amount = self.get_max_order_amount()
         if order.total_amount > max_amount:
-            return False, f"Order total (${order.total_amount}) exceeds maximum COD limit (${max_amount})."
+            return (
+                False,
+                f"Order total (${order.total_amount}) exceeds maximum COD limit (${max_amount}).",
+            )
 
         # Check allowed delivery regions if configured
         allowed_regions = getattr(settings, "COD_ALLOWED_REGIONS", None)

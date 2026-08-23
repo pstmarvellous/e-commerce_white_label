@@ -34,7 +34,9 @@ def store_admin():
 
 @pytest.fixture
 def customer_user():
-    user, _, _ = register_user(email="customer_journey@example.com", password="CustomerPassword123!")
+    user, _, _ = register_user(
+        email="customer_journey@example.com", password="CustomerPassword123!"
+    )
     assign_role_to_user(user=user, role_code=RoleCode.CUSTOMER)
     return user
 
@@ -358,7 +360,11 @@ def test_admin_backoffice_operations_journey(store_admin, customer_user, catalog
     # 6. Admin creates shipment
     ship_res = admin_client.post(
         "/api/v1/delivery/admin/shipments/create/",
-        {"order_id": order_id, "carrier": DeliveryCarrier.MANUAL, "notes": "Handing off to courier."},
+        {
+            "order_id": order_id,
+            "carrier": DeliveryCarrier.MANUAL,
+            "notes": "Handing off to courier.",
+        },
         format="json",
     )
     assert ship_res.status_code == status.HTTP_201_CREATED
@@ -367,7 +373,10 @@ def test_admin_backoffice_operations_journey(store_admin, customer_user, catalog
     # 7. Admin updates delivery status to IN_TRANSIT then DELIVERED
     in_transit_res = admin_client.post(
         f"/api/v1/delivery/admin/shipments/{shipment_id}/status/",
-        {"status": ShipmentStatus.IN_TRANSIT, "description": "Departed warehouse with dispatch driver"},
+        {
+            "status": ShipmentStatus.IN_TRANSIT,
+            "description": "Departed warehouse with dispatch driver",
+        },
         format="json",
     )
     assert in_transit_res.status_code == status.HTTP_200_OK

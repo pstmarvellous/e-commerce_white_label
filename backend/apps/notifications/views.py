@@ -59,7 +59,9 @@ class CustomerNotificationMarkReadView(APIView):
     permission_classes = (permissions.IsAuthenticated,)
 
     def post(self, request: Request, notification_id: str) -> Response:
-        notification = mark_notification_as_read(notification_id=str(notification_id), user=request.user)
+        notification = mark_notification_as_read(
+            notification_id=str(notification_id), user=request.user
+        )
         return Response(
             {
                 "success": True,
@@ -178,8 +180,12 @@ class AdminTemplateDetailView(APIView):
             title_template=data.get("title_template", template.title_template),
             body_template=data.get("body_template", template.body_template),
             is_active=data.get("is_active", template.is_active),
-            whatsapp_template_name=data.get("whatsapp_template_name", template.whatsapp_template_name),
-            whatsapp_template_language=data.get("whatsapp_template_language", template.whatsapp_template_language),
+            whatsapp_template_name=data.get(
+                "whatsapp_template_name", template.whatsapp_template_name
+            ),
+            whatsapp_template_language=data.get(
+                "whatsapp_template_language", template.whatsapp_template_language
+            ),
             metadata=data.get("metadata", template.metadata),
         )
         return Response({"success": True, "data": NotificationTemplateSerializer(updated).data})
@@ -233,7 +239,9 @@ class WhatsAppWebhookView(APIView):
                     status_name = status_update.get("status", "").lower()
 
                     if msg_id:
-                        delivery = NotificationDelivery.objects.filter(provider_message_id=msg_id).first()
+                        delivery = NotificationDelivery.objects.filter(
+                            provider_message_id=msg_id
+                        ).first()
                         if delivery:
                             if status_name == "delivered":
                                 delivery.status = DeliveryStatus.DELIVERED
@@ -245,4 +253,6 @@ class WhatsAppWebhookView(APIView):
                             delivery.save(update_fields=["status", "error_message", "updated_at"])
                             updated_count += 1
 
-        return Response({"success": True, "processed_updates": updated_count}, status=status.HTTP_200_OK)
+        return Response(
+            {"success": True, "processed_updates": updated_count}, status=status.HTTP_200_OK
+        )

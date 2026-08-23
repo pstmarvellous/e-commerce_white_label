@@ -317,4 +317,8 @@ def test_catalog_selectors_filtering_and_sorting():
 
     # Sorting
     sorted_asc = list_products(sort_by=ProductSortOption.PRICE_ASC)
-    assert [p.base_price for p in sorted_asc] == [Decimal("25.00"), Decimal("50.00"), Decimal("100.00")]
+    assert [p.base_price for p in sorted_asc] == [
+        Decimal("25.00"),
+        Decimal("50.00"),
+        Decimal("100.00"),
+    ]

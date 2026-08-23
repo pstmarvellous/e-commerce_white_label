@@ -6,7 +6,7 @@ import { AdminRole, AdminStaffUser } from '../types';
 import { DataTable, Column } from '../components/DataTable';
 import { Modal } from '../components/Modal';
 import { PermissionGuard } from '../auth/PermissionGuard';
-import { Shield, UserPlus } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 export const StaffPage: React.FC = () => {
   const queryClient = useQueryClient();

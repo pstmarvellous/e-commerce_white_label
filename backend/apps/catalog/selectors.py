@@ -221,7 +221,9 @@ def get_variant_by_id(variant_id: str) -> ProductVariant:
             .get(id=variant_id)
         )
     except ProductVariant.DoesNotExist as err:
-        raise ProductVariantNotFoundError(f"Product variant with ID '{variant_id}' was not found.") from err
+        raise ProductVariantNotFoundError(
+            f"Product variant with ID '{variant_id}' was not found."
+        ) from err
 
 
 def list_attributes_with_values() -> QuerySet[ProductAttribute]:
@@ -245,4 +247,6 @@ def get_attribute_by_id_or_code(identifier: str) -> ProductAttribute:
             return qs.get(id=identifier)
         return qs.get(code=identifier)
     except ProductAttribute.DoesNotExist as err:
-        raise ProductAttributeNotFoundError(f"Product attribute '{identifier}' was not found.") from err
+        raise ProductAttributeNotFoundError(
+            f"Product attribute '{identifier}' was not found."
+        ) from err

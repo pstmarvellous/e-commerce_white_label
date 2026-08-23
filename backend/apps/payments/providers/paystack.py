@@ -98,9 +98,7 @@ class PaystackProvider(BasePaymentProvider):
         headers: dict[str, Any],
     ) -> bool:
         signature = (
-            headers.get("x-paystack-signature")
-            or headers.get("HTTP_X_PAYSTACK_SIGNATURE")
-            or ""
+            headers.get("x-paystack-signature") or headers.get("HTTP_X_PAYSTACK_SIGNATURE") or ""
         )
         if not signature:
             return False

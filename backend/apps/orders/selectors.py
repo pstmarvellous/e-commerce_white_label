@@ -77,4 +77,8 @@ def list_admin_orders(
 
 def get_order_status_history(order_id: str) -> QuerySet[OrderStatusHistory]:
     """Retrieve status change logs for an order."""
-    return OrderStatusHistory.objects.filter(order_id=order_id).select_related("changed_by").order_by("-created_at")
+    return (
+        OrderStatusHistory.objects.filter(order_id=order_id)
+        .select_related("changed_by")
+        .order_by("-created_at")
+    )

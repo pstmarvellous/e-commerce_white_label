@@ -85,7 +85,7 @@ class AdminShipmentCreateView(APIView):
 
 
 class AdminShipmentListView(APIView):
-    """Admin endpoint to list all shipments across the store."""
+    """Admin endpoint to list all shipments across the store or create a new shipment."""
 
     permission_classes = (CanManageOrders,)
     pagination_class = StandardResultsSetPagination
@@ -104,6 +104,9 @@ class AdminShipmentListView(APIView):
         page = paginator.paginate_queryset(shipments, request)
         serializer = ShipmentListSerializer(page, many=True)
         return paginator.get_paginated_response(serializer.data)
+
+    def post(self, request: Request) -> Response:
+        return AdminShipmentCreateView().post(request)
 
 
 class AdminShipmentDetailView(APIView):

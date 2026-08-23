@@ -28,7 +28,9 @@ def auth_roles():
 
 @pytest.fixture
 def store_admin_user(auth_roles):
-    user, _, _ = register_user(email="storeadmin_orders@example.com", password="StoreAdminPassword123!")
+    user, _, _ = register_user(
+        email="storeadmin_orders@example.com", password="StoreAdminPassword123!"
+    )
     assign_role_to_user(user=user, role_code=RoleCode.STORE_ADMIN)
     return user
 
@@ -52,7 +54,12 @@ def order_api_setup(db):
     )
     attr = create_attribute(name="Size", code="size")
     val_m = create_attribute_value(attribute=attr, value="M")
-    var_m = create_product_variant(product=prod, sku="LB-01-M", base_price=Decimal("45.00"), attribute_value_ids=[str(val_m.id)])
+    var_m = create_product_variant(
+        product=prod,
+        sku="LB-01-M",
+        base_price=Decimal("45.00"),
+        attribute_value_ids=[str(val_m.id)],
+    )
     get_or_create_inventory(variant=var_m, quantity=20)
     return {"product": prod, "variant": var_m}
 
@@ -137,7 +144,9 @@ def test_guest_and_customer_checkout_api(customer_user, order_api_setup, shippin
 
 
 @pytest.mark.django_db
-def test_admin_order_management_and_transitions(store_admin_user, customer_user, order_api_setup, shipping_payload):
+def test_admin_order_management_and_transitions(
+    store_admin_user, customer_user, order_api_setup, shipping_payload
+):
     client = APIClient()
     prod = order_api_setup["product"]
     var_m = order_api_setup["variant"]

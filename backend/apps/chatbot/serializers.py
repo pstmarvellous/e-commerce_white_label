@@ -42,12 +42,16 @@ class ChatSendMessageSerializer(serializers.Serializer):
 class ChatEscalateSerializer(serializers.Serializer):
     subject = serializers.CharField(required=True, min_length=3)
     description = serializers.CharField(required=True, min_length=5)
-    priority = serializers.ChoiceField(choices=TicketPriority.CHOICES, default=TicketPriority.MEDIUM)
+    priority = serializers.ChoiceField(
+        choices=TicketPriority.CHOICES, default=TicketPriority.MEDIUM
+    )
 
 
 class SupportTicketSerializer(serializers.ModelSerializer):
     customer_email_display = serializers.CharField(source="customer_email", read_only=True)
-    assigned_to_email = serializers.EmailField(source="assigned_to.email", read_only=True, default=None)
+    assigned_to_email = serializers.EmailField(
+        source="assigned_to.email", read_only=True, default=None
+    )
 
     class Meta:
         model = SupportTicket

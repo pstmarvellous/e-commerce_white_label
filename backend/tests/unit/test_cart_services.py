@@ -123,12 +123,16 @@ def test_add_items_and_duplicate_increment(catalog_setup):
     assert item1.live_line_total == Decimal("40.00")
 
     # 2. Add product variant
-    item2 = add_to_cart(cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=1)
+    item2 = add_to_cart(
+        cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=1
+    )
     assert item2.quantity == 1
     assert item2.live_line_total == Decimal("30.00")
 
     # 3. Add existing item again -> increments quantity
-    item2_again = add_to_cart(cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=2)
+    item2_again = add_to_cart(
+        cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=2
+    )
     assert item2_again.id == item2.id
     assert item2_again.quantity == 3
     assert item2_again.live_line_total == Decimal("90.00")
@@ -156,7 +160,9 @@ def test_add_item_validation_errors(catalog_setup):
 
     # Exceeds available inventory (var_l only has 2 in stock)
     with pytest.raises(ItemUnavailableError):
-        add_to_cart(cart=cart, product_id=str(variant_prod.id), variant_id=str(var_l.id), quantity=5)
+        add_to_cart(
+            cart=cart, product_id=str(variant_prod.id), variant_id=str(var_l.id), quantity=5
+        )
 
 
 @pytest.mark.django_db
@@ -195,12 +201,16 @@ def test_cart_merge_on_login(catalog_setup, user_customer):
     # 1. Guest Cart has 2x simple_prod and 1x var_m
     guest_cart, _ = get_or_create_cart()
     add_to_cart(cart=guest_cart, product_id=str(simple_prod.id), quantity=2)
-    add_to_cart(cart=guest_cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=1)
+    add_to_cart(
+        cart=guest_cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=1
+    )
 
     # 2. Existing User Cart has 1x simple_prod and 2x var_l
     user_cart, _ = get_or_create_cart(user=user_customer)
     add_to_cart(cart=user_cart, product_id=str(simple_prod.id), quantity=1)
-    add_to_cart(cart=user_cart, product_id=str(variant_prod.id), variant_id=str(var_l.id), quantity=2)
+    add_to_cart(
+        cart=user_cart, product_id=str(variant_prod.id), variant_id=str(var_l.id), quantity=2
+    )
 
     # 3. Merge guest cart into user cart
     merged = merge_guest_cart_into_user_cart(
@@ -228,7 +238,9 @@ def test_cart_live_price_and_validation(catalog_setup):
     var_m = catalog_setup["var_m"]
 
     # Add item with price $30.00
-    item = add_to_cart(cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=2)
+    item = add_to_cart(
+        cart=cart, product_id=str(variant_prod.id), variant_id=str(var_m.id), quantity=2
+    )
     assert item.unit_price_snapshot == Decimal("30.00")
 
     # Change product price in catalog to $45.00

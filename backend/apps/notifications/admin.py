@@ -45,6 +45,14 @@ class NotificationAdmin(admin.ModelAdmin):
 
 @admin.register(NotificationDelivery)
 class NotificationDeliveryAdmin(admin.ModelAdmin):
-    list_display = ("notification", "provider", "status", "provider_message_id", "retry_count", "sent_at", "created_at")
+    list_display = (
+        "notification",
+        "provider",
+        "status",
+        "provider_message_id",
+        "retry_count",
+        "sent_at",
+        "created_at",
+    )
     list_filter = ("provider", "status", "created_at")
     search_fields = ("provider_message_id", "notification__recipient_email", "error_message")

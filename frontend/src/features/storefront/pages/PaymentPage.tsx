@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
-import { CheckCircle2, CreditCard, DollarSign, Lock, ShieldCheck } from 'lucide-react';
+import { CreditCard, DollarSign, Lock, ShieldCheck } from 'lucide-react';
 
 export const PaymentPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
@@ -40,7 +40,7 @@ export const PaymentPage: React.FC = () => {
       });
       return verifyRes;
     },
-    onSuccess: (res) => {
+    onSuccess: () => {
       navigate(`/order-confirmation/${orderId}`);
     },
     onError: (err: any) => {

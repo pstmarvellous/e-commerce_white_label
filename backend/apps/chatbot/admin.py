@@ -26,7 +26,15 @@ class ChatMessageAdmin(admin.ModelAdmin):
 
 @admin.register(SupportTicket)
 class SupportTicketAdmin(admin.ModelAdmin):
-    list_display = ("ticket_number", "subject", "customer_email", "priority", "status", "assigned_to", "created_at")
+    list_display = (
+        "ticket_number",
+        "subject",
+        "customer_email",
+        "priority",
+        "status",
+        "assigned_to",
+        "created_at",
+    )
     list_filter = ("status", "priority", "created_at")
     search_fields = ("ticket_number", "subject", "customer_email", "description")
     readonly_fields = ("ticket_number", "created_at", "updated_at")

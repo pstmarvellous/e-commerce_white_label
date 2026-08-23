@@ -17,7 +17,15 @@ class PaymentAdmin(admin.ModelAdmin):
     )
     list_filter = ("provider", "status", "currency", "created_at")
     search_fields = ("reference", "idempotency_key", "order__order_number", "order__customer_email")
-    readonly_fields = ("reference", "idempotency_key", "amount", "currency", "paid_at", "created_at", "updated_at")
+    readonly_fields = (
+        "reference",
+        "idempotency_key",
+        "amount",
+        "currency",
+        "paid_at",
+        "created_at",
+        "updated_at",
+    )
 
 
 @admin.register(WebhookEvent)

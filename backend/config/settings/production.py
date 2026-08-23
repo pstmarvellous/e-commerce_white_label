@@ -37,4 +37,3 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {  # noqa: F405
     "auth": env("THROTTLE_AUTH_RATE", default="15/minute"),
     "payments": env("THROTTLE_PAYMENT_RATE", default="30/minute"),
 }
-

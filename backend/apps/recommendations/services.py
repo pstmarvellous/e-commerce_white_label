@@ -19,7 +19,11 @@ def _resolve_product_instance(product_or_id: Any) -> Product | None:
     if isinstance(product_or_id, Product):
         return product_or_id
     try:
-        return Product.objects.select_related("category").prefetch_related("variants", "images").get(id=str(product_or_id))
+        return (
+            Product.objects.select_related("category")
+            .prefetch_related("variants", "images")
+            .get(id=str(product_or_id))
+        )
     except (Product.DoesNotExist, ValueError) as err:
         raise InvalidProductError(f"Product '{product_or_id}' not found.") from err
 

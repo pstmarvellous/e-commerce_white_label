@@ -22,7 +22,7 @@ export const adminApi = {
   // Dashboard & Analytics
   getDashboardMetrics: async (): Promise<AdminDashboardMetrics> => {
     try {
-      const res: any = await apiClient.get('/orders/admin/orders/?limit=5');
+      const res: any = await apiClient.get('/orders/admin/list/?limit=5');
       const orders = res?.data?.results || res?.results || [];
       const totalRevenue = orders.reduce((acc: number, o: any) => acc + (parseFloat(o.total_amount) || 0), 0);
 
@@ -68,84 +68,135 @@ export const adminApi = {
 
   // Products
   listProducts: async (params?: Record<string, any>): Promise<PaginatedResponse<AdminProduct>> => {
-    return apiClient.get('/catalog/products/', { params });
+    return apiClient.get('/catalog/admin/products/', { params });
   },
 
   getProduct: async (id: string): Promise<{ success: boolean; product: AdminProduct }> => {
-    return apiClient.get(`/catalog/products/${id}/`);
+    const res: any = await apiClient.get(`/catalog/admin/products/${id}/`);
+    return { success: true, product: res?.product || res?.data || res };
   },
 
   createProduct: async (data: Record<string, any>): Promise<{ success: boolean; product: AdminProduct }> => {
-    return apiClient.post('/catalog/products/create/', data);
+    const res: any = await apiClient.post('/catalog/admin/products/', data);
+    return { success: true, product: res?.product || res?.data || res };
   },
 
   updateProduct: async (id: string, data: Record<string, any>): Promise<{ success: boolean; product: AdminProduct }> => {
-    return apiClient.patch(`/catalog/products/${id}/`, data);
+    const res: any = await apiClient.patch(`/catalog/admin/products/${id}/`, data);
+    return { success: true, product: res?.product || res?.data || res };
   },
 
   archiveProduct: async (id: string): Promise<{ success: boolean }> => {
-    return apiClient.post(`/catalog/products/${id}/archive/`);
+    return apiClient.delete(`/catalog/admin/products/${id}/`);
   },
 
   createProductVariant: async (productId: string, data: Record<string, any>): Promise<{ success: boolean }> => {
-    return apiClient.post(`/catalog/products/${productId}/variants/create/`, data);
+    return apiClient.post(`/catalog/admin/products/${productId}/variants/`, data);
+  },
+
+  uploadProductImage: async (
+    productId: string,
+    formData: FormData
+  ): Promise<{ success: boolean; data: any }> => {
+    return apiClient.post(`/catalog/admin/products/${productId}/images/`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  deleteProductImage: async (productId: string, imageId: string): Promise<{ success: boolean }> => {
+    return apiClient.delete(`/catalog/admin/products/${productId}/images/${imageId}/`);
   },
 
   // Categories
   listCategories: async (): Promise<{ success: boolean; categories: AdminCategory[] }> => {
-    return apiClient.get('/catalog/categories/');
+    const res: any = await apiClient.get('/catalog/admin/categories/');
+    const categories = res?.data || res?.categories || (Array.isArray(res) ? res : []);
+    return { success: true, categories: Array.isArray(categories) ? categories : [] };
   },
 
   createCategory: async (data: Record<string, any>): Promise<{ success: boolean; category: AdminCategory }> => {
-    return apiClient.post('/catalog/categories/create/', data);
+    const res: any = await apiClient.post('/catalog/admin/categories/', data);
+    return { success: true, category: res?.category || res?.data || res };
   },
 
   updateCategory: async (id: string, data: Record<string, any>): Promise<{ success: boolean; category: AdminCategory }> => {
-    return apiClient.patch(`/catalog/categories/${id}/`, data);
+    const res: any = await apiClient.patch(`/catalog/admin/categories/${id}/`, data);
+    return { success: true, category: res?.category || res?.data || res };
   },
 
   deleteCategory: async (id: string): Promise<{ success: boolean }> => {
-    return apiClient.delete(`/catalog/categories/${id}/`);
+    return apiClient.delete(`/catalog/admin/categories/${id}/`);
   },
 
   // Generic Attributes
   listAttributes: async (): Promise<{ success: boolean; attributes: AdminAttribute[] }> => {
-    return apiClient.get('/catalog/attributes/');
+    const res: any = await apiClient.get('/catalog/admin/attributes/');
+    const attributes = res?.data || res?.attributes || (Array.isArray(res) ? res : []);
+    return { success: true, attributes: Array.isArray(attributes) ? attributes : [] };
   },
 
   createAttribute: async (data: { name: string; code: string }): Promise<{ success: boolean; attribute: AdminAttribute }> => {
-    return apiClient.post('/catalog/attributes/create/', data);
+    const res: any = await apiClient.post('/catalog/admin/attributes/', data);
+    return { success: true, attribute: res?.attribute || res?.data || res };
   },
 
   createAttributeValue: async (attributeId: string, data: { value: string; display_order?: number }): Promise<{ success: boolean }> => {
-    return apiClient.post(`/catalog/attributes/${attributeId}/values/create/`, data);
+    return apiClient.post(`/catalog/admin/attributes/${attributeId}/values/`, data);
   },
 
   // Inventory
   listInventory: async (params?: Record<string, any>): Promise<PaginatedResponse<AdminInventoryItem>> => {
-    return apiClient.get('/inventory/items/', { params });
+    return apiClient.get('/inventory/admin/', { params });
   },
 
-  adjustStock: async (inventoryId: string, data: { quantity_delta: number; reason: string; notes?: string }): Promise<{ success: boolean }> => {
-    return apiClient.post(`/inventory/items/${inventoryId}/adjust/`, data);
+  adjustStock: async (
+    inventoryOrVariantId: string,
+    data: { quantity_delta?: number; new_quantity?: number; reason?: string; notes?: string }
+  ): Promise<{ success: boolean }> => {
+    if (data.quantity_delta !== undefined) {
+      if (data.quantity_delta > 0) {
+        return apiClient.post(`/inventory/admin/${inventoryOrVariantId}/increase/`, {
+          quantity: data.quantity_delta,
+          reason: data.reason || 'Stock replenishment',
+          reference_id: data.notes || '',
+        });
+      } else if (data.quantity_delta < 0) {
+        return apiClient.post(`/inventory/admin/${inventoryOrVariantId}/decrease/`, {
+          quantity: Math.abs(data.quantity_delta),
+          reason: data.reason || 'Stock reduction',
+          reference_id: data.notes || '',
+        });
+      }
+    }
+    return apiClient.post(`/inventory/admin/${inventoryOrVariantId}/adjust/`, {
+      new_quantity: data.new_quantity ?? 0,
+      reason: data.reason || 'Manual adjustment',
+      reference_id: data.notes || '',
+    });
   },
 
   // Orders
   listOrders: async (params?: Record<string, any>): Promise<PaginatedResponse<AdminOrderSummary>> => {
-    return apiClient.get('/orders/admin/orders/', { params });
+    return apiClient.get('/orders/admin/list/', { params });
   },
 
   getOrderDetails: async (orderId: string): Promise<{ success: boolean; order: AdminOrderDetail }> => {
-    return apiClient.get(`/orders/admin/orders/${orderId}/`);
+    const res: any = await apiClient.get(`/orders/admin/${orderId}/`);
+    return { success: true, order: res?.order || res?.data || res };
   },
 
   transitionOrderStatus: async (orderId: string, data: { status: string; notes?: string }): Promise<{ success: boolean }> => {
-    return apiClient.post(`/orders/admin/orders/${orderId}/transition/`, data);
+    return apiClient.post(`/orders/admin/${orderId}/transition/`, {
+      to_status: data.status,
+      reason: data.notes || 'Admin status change',
+    });
   },
 
   // Payments
   listPayments: async (params?: Record<string, any>): Promise<PaginatedResponse<AdminPayment>> => {
-    return apiClient.get('/payments/admin/transactions/', { params });
+    return apiClient.get('/payments/admin/', { params });
   },
 
   // Refunds
@@ -154,7 +205,8 @@ export const adminApi = {
   },
 
   getRefundDetails: async (refundId: string): Promise<{ success: boolean; refund: AdminRefundRequest }> => {
-    return apiClient.get(`/refunds/admin/requests/${refundId}/`);
+    const res: any = await apiClient.get(`/refunds/admin/requests/${refundId}/`);
+    return { success: true, refund: res?.refund || res?.data || res };
   },
 
   reviewRefund: async (refundId: string, notes?: string): Promise<{ success: boolean }> => {
@@ -179,7 +231,7 @@ export const adminApi = {
   },
 
   addShipmentCheckpoint: async (shipmentId: string, data: { status: string; location: string; description: string }): Promise<{ success: boolean }> => {
-    return apiClient.post(`/delivery/admin/shipments/${shipmentId}/events/add/`, data);
+    return apiClient.post(`/delivery/admin/shipments/${shipmentId}/events/`, data);
   },
 
   // Customer Support Tickets
@@ -188,7 +240,8 @@ export const adminApi = {
   },
 
   getSupportTicketDetails: async (ticketId: string): Promise<{ success: boolean; ticket: AdminSupportTicket }> => {
-    return apiClient.get(`/chatbot/admin/tickets/${ticketId}/`);
+    const res: any = await apiClient.get(`/chatbot/admin/tickets/${ticketId}/`);
+    return { success: true, ticket: res?.ticket || res?.data || res };
   },
 
   updateSupportTicket: async (ticketId: string, data: Partial<AdminSupportTicket>): Promise<{ success: boolean }> => {
@@ -197,20 +250,26 @@ export const adminApi = {
 
   // Staff & RBAC
   listStaffUsers: async (): Promise<{ success: boolean; users: AdminStaffUser[] }> => {
-    return apiClient.get('/auth/admin/users/');
+    const res: any = await apiClient.get('/auth/users/');
+    const users = res?.users || res?.data || (Array.isArray(res) ? res : []);
+    return { success: true, users: Array.isArray(users) ? users : [] };
   },
 
   assignStaffRole: async (userId: string, data: { role_code: string }): Promise<{ success: boolean }> => {
-    return apiClient.post(`/auth/admin/users/${userId}/roles/assign/`, data);
+    return apiClient.post(`/auth/users/${userId}/roles/`, data);
   },
 
   listRoles: async (): Promise<{ success: boolean; roles: AdminRole[] }> => {
-    return apiClient.get('/auth/admin/roles/');
+    const res: any = await apiClient.get('/auth/roles/');
+    const roles = res?.data || res?.roles || (Array.isArray(res) ? res : []);
+    return { success: true, roles: Array.isArray(roles) ? roles : [] };
   },
 
   // Notifications
   listNotificationTemplates: async (): Promise<{ success: boolean; templates: AdminNotificationTemplate[] }> => {
-    return apiClient.get('/notifications/admin/templates/');
+    const res: any = await apiClient.get('/notifications/admin/templates/');
+    const templates = res?.templates || res?.data || (Array.isArray(res) ? res : []);
+    return { success: true, templates: Array.isArray(templates) ? templates : [] };
   },
 
   updateNotificationTemplate: async (id: string, data: Partial<AdminNotificationTemplate>): Promise<{ success: boolean }> => {
@@ -219,10 +278,12 @@ export const adminApi = {
 
   // Store Settings & Branding
   getStoreSettings: async (): Promise<AdminStoreSettings> => {
-    return apiClient.get('/store/admin/config/');
+    const res: any = await apiClient.get('/store/admin/config/');
+    return res?.data || res;
   },
 
   updateStoreSettings: async (data: Partial<AdminStoreSettings>): Promise<{ success: boolean; config: AdminStoreSettings }> => {
-    return apiClient.patch('/store/admin/config/', data);
+    const res: any = await apiClient.patch('/store/admin/config/', data);
+    return { success: true, config: res?.data || res?.config || res };
   },
 };

@@ -23,6 +23,6 @@ def dispatch_notification_delivery_task(self, delivery_id: str) -> bool:
     except Exception as exc:
         logger.error(f"Error executing notification delivery task {delivery_id}: {exc}")
         if self.request.retries < self.max_retries:
-            countdown = 60 * (2 ** self.request.retries)
+            countdown = 60 * (2**self.request.retries)
             raise self.retry(exc=exc, countdown=countdown) from exc
         return False

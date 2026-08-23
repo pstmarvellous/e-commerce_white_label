@@ -34,7 +34,11 @@ def list_user_notifications(
     unread_only: bool = False,
 ) -> QuerySet[Notification]:
     """Retrieve all in-app notifications for the authenticated user."""
-    qs = _notification_base_queryset().filter(recipient=user, channel="IN_APP").order_by("-created_at")
+    qs = (
+        _notification_base_queryset()
+        .filter(recipient=user, channel="IN_APP")
+        .order_by("-created_at")
+    )
     if unread_only:
         qs = qs.filter(is_read=False)
     return qs
@@ -89,14 +93,11 @@ def get_template_for_event(
     channel: str,
 ) -> NotificationTemplate | None:
     """Retrieve active template for an event and channel pair."""
-    return (
-        NotificationTemplate.objects.filter(
-            event_type=event_type,
-            channel=channel,
-            is_active=True,
-        )
-        .first()
-    )
+    return NotificationTemplate.objects.filter(
+        event_type=event_type,
+        channel=channel,
+        is_active=True,
+    ).first()
 
 
 def get_template_by_id(template_id: str) -> NotificationTemplate:

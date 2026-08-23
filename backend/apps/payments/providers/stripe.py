@@ -95,11 +95,7 @@ class StripeProvider(BasePaymentProvider):
         raw_body: bytes,
         headers: dict[str, Any],
     ) -> bool:
-        sig_header = (
-            headers.get("stripe-signature")
-            or headers.get("HTTP_STRIPE_SIGNATURE")
-            or ""
-        )
+        sig_header = headers.get("stripe-signature") or headers.get("HTTP_STRIPE_SIGNATURE") or ""
         if not sig_header:
             return False
 
@@ -142,7 +138,9 @@ class StripeProvider(BasePaymentProvider):
         amount = Decimal(str(amount_cents / 100)) if amount_cents is not None else None
         currency = data_object.get("currency", "usd").upper()
 
-        is_successful = event_type == "payment_intent.succeeded" and data_object.get("status") == "succeeded"
+        is_successful = (
+            event_type == "payment_intent.succeeded" and data_object.get("status") == "succeeded"
+        )
 
         return {
             "event_id": event_id,

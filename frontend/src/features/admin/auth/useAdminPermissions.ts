@@ -4,7 +4,7 @@ import { PermissionCode, RoleCode } from '../../auth/types';
 export function useAdminPermissions() {
   const { user, isAuthenticated } = useAuthStore();
 
-  const isSuperAdmin = user?.roles?.includes('SUPER_ADMIN' as RoleCode) ?? false;
+  const isSuperAdmin = user?.is_superuser || (user?.roles?.includes('SUPER_ADMIN' as RoleCode) ?? false);
   const isStoreAdmin = user?.roles?.includes('STORE_ADMIN' as RoleCode) ?? false;
   const isManager = user?.roles?.includes('MANAGER' as RoleCode) ?? false;
   const isCustomerCare = user?.roles?.includes('CUSTOMER_CARE' as RoleCode) ?? false;
@@ -22,7 +22,7 @@ export function useAdminPermissions() {
     return roles.some((r) => user.roles?.includes(r));
   };
 
-  const isStaff = isSuperAdmin || isStoreAdmin || isManager || isCustomerCare || isInventoryManager;
+  const isStaff = user?.is_staff || isSuperAdmin || isStoreAdmin || isManager || isCustomerCare || isInventoryManager;
 
   return {
     user,

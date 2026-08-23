@@ -46,7 +46,9 @@ class InventorySerializer(serializers.ModelSerializer):
 
 
 class InventoryAuditLogSerializer(serializers.ModelSerializer):
-    created_by_email = serializers.EmailField(source="created_by.email", read_only=True, default=None)
+    created_by_email = serializers.EmailField(
+        source="created_by.email", read_only=True, default=None
+    )
 
     class Meta:
         model = InventoryAuditLog

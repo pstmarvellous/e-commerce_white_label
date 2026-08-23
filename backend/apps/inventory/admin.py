@@ -54,7 +54,15 @@ class InventoryAdmin(admin.ModelAdmin):
 
 @admin.register(InventoryReservation)
 class InventoryReservationAdmin(admin.ModelAdmin):
-    list_display = ("id", "inventory", "quantity", "status", "reference_id", "expires_at", "created_at")
+    list_display = (
+        "id",
+        "inventory",
+        "quantity",
+        "status",
+        "reference_id",
+        "expires_at",
+        "created_at",
+    )
     list_filter = ("status",)
     search_fields = ("id", "reference_id", "inventory__variant__sku")
 

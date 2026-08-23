@@ -4,12 +4,12 @@ import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
 import { PriceDisplay } from '../components/PriceDisplay';
-import { ArrowRight, CheckCircle2, PackageCheck, Truck } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export const OrderConfirmationPage: React.FC = () => {
   const { orderId } = useParams<{ orderId: string }>();
 
-  const { data, isLoading } = useQuery({
+  const { data } = useQuery({
     queryKey: storefrontKeys.customerOrderDetail(orderId || ''),
     queryFn: () => storefrontApi.getCustomerOrderDetails(orderId!),
     enabled: !!orderId,

@@ -224,7 +224,9 @@ def send_notification_delivery(*, delivery_id: str) -> NotificationDelivery:
 def mark_notification_as_read(*, notification_id: str, user: Any) -> Notification:
     """Mark a user's in-app notification as read."""
     try:
-        notification = Notification.objects.select_for_update().get(id=notification_id, recipient=user)
+        notification = Notification.objects.select_for_update().get(
+            id=notification_id, recipient=user
+        )
     except Notification.DoesNotExist as err:
         raise NotificationNotFoundError(f"Notification '{notification_id}' not found.") from err
 
@@ -240,7 +242,9 @@ def mark_notification_as_read(*, notification_id: str, user: Any) -> Notificatio
 def mark_all_notifications_as_read(*, user: Any) -> int:
     """Mark all unread in-app notifications for user as read."""
     now = timezone.now()
-    count = Notification.objects.filter(recipient=user, channel=NotificationChannel.IN_APP, is_read=False).update(
+    count = Notification.objects.filter(
+        recipient=user, channel=NotificationChannel.IN_APP, is_read=False
+    ).update(
         is_read=True,
         read_at=now,
         updated_at=now,

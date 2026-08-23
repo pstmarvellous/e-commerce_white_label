@@ -61,7 +61,9 @@ class PopularProductsStrategy(BaseRecommendationStrategy):
         if ordered_product_ids:
             products_map = {
                 p.id: p
-                for p in Product.objects.filter(id__in=ordered_product_ids, status=ProductStatus.ACTIVE)
+                for p in Product.objects.filter(
+                    id__in=ordered_product_ids, status=ProductStatus.ACTIVE
+                )
                 .select_related("category")
                 .prefetch_related("variants", "images")
             }

@@ -37,14 +37,50 @@ def catalog_setup(db):
     cat_electronics = create_category(name="Electronics")
 
     # Products in Clothing
-    p_shirt1 = create_product(name="Denim Shirt", sku="DS-01", base_price=Decimal("50.00"), category_id=str(cat_clothing.id), status=ProductStatus.ACTIVE)
-    p_shirt2 = create_product(name="Linen Shirt", sku="LS-02", base_price=Decimal("55.00"), category_id=str(cat_clothing.id), status=ProductStatus.ACTIVE)
-    p_jeans = create_product(name="Blue Jeans", sku="BJ-03", base_price=Decimal("70.00"), category_id=str(cat_clothing.id), status=ProductStatus.ACTIVE)
-    p_inactive_shirt = create_product(name="Draft Shirt", sku="DF-04", base_price=Decimal("50.00"), category_id=str(cat_clothing.id), status=ProductStatus.DRAFT)
+    p_shirt1 = create_product(
+        name="Denim Shirt",
+        sku="DS-01",
+        base_price=Decimal("50.00"),
+        category_id=str(cat_clothing.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p_shirt2 = create_product(
+        name="Linen Shirt",
+        sku="LS-02",
+        base_price=Decimal("55.00"),
+        category_id=str(cat_clothing.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p_jeans = create_product(
+        name="Blue Jeans",
+        sku="BJ-03",
+        base_price=Decimal("70.00"),
+        category_id=str(cat_clothing.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p_inactive_shirt = create_product(
+        name="Draft Shirt",
+        sku="DF-04",
+        base_price=Decimal("50.00"),
+        category_id=str(cat_clothing.id),
+        status=ProductStatus.DRAFT,
+    )
 
     # Products in Electronics
-    p_headphones = create_product(name="Wireless Headphones", sku="WH-10", base_price=Decimal("120.00"), category_id=str(cat_electronics.id), status=ProductStatus.ACTIVE)
-    p_cable = create_product(name="Audio Cable", sku="AC-11", base_price=Decimal("15.00"), category_id=str(cat_electronics.id), status=ProductStatus.ACTIVE)
+    p_headphones = create_product(
+        name="Wireless Headphones",
+        sku="WH-10",
+        base_price=Decimal("120.00"),
+        category_id=str(cat_electronics.id),
+        status=ProductStatus.ACTIVE,
+    )
+    p_cable = create_product(
+        name="Audio Cable",
+        sku="AC-11",
+        base_price=Decimal("15.00"),
+        category_id=str(cat_electronics.id),
+        status=ProductStatus.ACTIVE,
+    )
 
     # Variants & Inventory
     attr_size = create_attribute(name="Size", code="size")
@@ -53,11 +89,36 @@ def catalog_setup(db):
     attr_color = create_attribute(name="Color", code="color")
     v_black = create_attribute_value(attribute=attr_color, value="Black")
 
-    var_s1 = create_product_variant(product=p_shirt1, sku="DS-01-M", base_price=Decimal("50.00"), attribute_value_ids=[str(v_m.id)])
-    var_s2 = create_product_variant(product=p_shirt2, sku="LS-02-M", base_price=Decimal("55.00"), attribute_value_ids=[str(v_m.id)])
-    var_j = create_product_variant(product=p_jeans, sku="BJ-03-M", base_price=Decimal("70.00"), attribute_value_ids=[str(v_m.id)])
-    var_hp = create_product_variant(product=p_headphones, sku="WH-10-STD", base_price=Decimal("120.00"), attribute_value_ids=[str(v_black.id)])
-    var_cb = create_product_variant(product=p_cable, sku="AC-11-STD", base_price=Decimal("15.00"), attribute_value_ids=[str(v_black.id)])
+    var_s1 = create_product_variant(
+        product=p_shirt1,
+        sku="DS-01-M",
+        base_price=Decimal("50.00"),
+        attribute_value_ids=[str(v_m.id)],
+    )
+    var_s2 = create_product_variant(
+        product=p_shirt2,
+        sku="LS-02-M",
+        base_price=Decimal("55.00"),
+        attribute_value_ids=[str(v_m.id)],
+    )
+    var_j = create_product_variant(
+        product=p_jeans,
+        sku="BJ-03-M",
+        base_price=Decimal("70.00"),
+        attribute_value_ids=[str(v_m.id)],
+    )
+    var_hp = create_product_variant(
+        product=p_headphones,
+        sku="WH-10-STD",
+        base_price=Decimal("120.00"),
+        attribute_value_ids=[str(v_black.id)],
+    )
+    var_cb = create_product_variant(
+        product=p_cable,
+        sku="AC-11-STD",
+        base_price=Decimal("15.00"),
+        attribute_value_ids=[str(v_black.id)],
+    )
 
     for var in [var_s1, var_s2, var_j, var_hp, var_cb]:
         get_or_create_inventory(variant=var, quantity=50)
@@ -172,7 +233,15 @@ def test_frequently_bought_together_strategy(catalog_setup):
     order = create_checkout_order(
         cart=cart,
         customer_email=user.email,
-        shipping_address={"full_name": "Buyer", "phone_number": "+123", "street_address_1": "1 Way", "city": "NYC", "state_or_province": "NY", "postal_code": "10001", "country": "US"},
+        shipping_address={
+            "full_name": "Buyer",
+            "phone_number": "+123",
+            "street_address_1": "1 Way",
+            "city": "NYC",
+            "state_or_province": "NY",
+            "postal_code": "10001",
+            "country": "US",
+        },
         delivery_option="STANDARD",
         user=user,
     )

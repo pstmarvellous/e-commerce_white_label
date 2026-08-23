@@ -142,10 +142,13 @@ export interface CustomerOrderSummary {
 }
 
 export interface CustomerOrderDetail extends CustomerOrderSummary {
+  customer_email?: string;
+  customer_phone?: string;
   subtotal_amount: string | number;
   shipping_amount: string | number;
   tax_amount: string | number;
-  shipping_address: ShippingAddressInput;
+  shipping_address?: ShippingAddressInput;
+  shipping_address_snapshot?: any;
   items: CartItem[];
   is_cancellable: boolean;
   tracking_number?: string;

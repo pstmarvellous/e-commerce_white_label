@@ -90,7 +90,9 @@ class ShipmentListSerializer(serializers.ModelSerializer):
 
 class ShipmentCreateSerializer(serializers.Serializer):
     order_id = serializers.UUIDField(required=True)
-    carrier = serializers.ChoiceField(choices=DeliveryCarrier.CHOICES, default=DeliveryCarrier.MANUAL)
+    carrier = serializers.ChoiceField(
+        choices=DeliveryCarrier.CHOICES, default=DeliveryCarrier.MANUAL
+    )
     estimated_delivery_date = serializers.DateField(required=False, allow_null=True, default=None)
     notes = serializers.CharField(required=False, allow_blank=True, default="")
 
@@ -104,4 +106,6 @@ class ShipmentStatusUpdateSerializer(serializers.Serializer):
 class DeliveryEventCreateSerializer(serializers.Serializer):
     location = serializers.CharField(max_length=255, required=True)
     description = serializers.CharField(required=True)
-    status = serializers.ChoiceField(choices=ShipmentStatus.CHOICES, required=False, allow_null=True, default=None)
+    status = serializers.ChoiceField(
+        choices=ShipmentStatus.CHOICES, required=False, allow_null=True, default=None
+    )

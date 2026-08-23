@@ -60,8 +60,16 @@ ALLOWED_SHIPMENT_TRANSITIONS: dict[str, set[str]] = {
         ShipmentStatus.FAILED,
         ShipmentStatus.RETURNED,
     },
-    ShipmentStatus.OUT_FOR_DELIVERY: {ShipmentStatus.DELIVERED, ShipmentStatus.FAILED, ShipmentStatus.RETURNED},
-    ShipmentStatus.FAILED: {ShipmentStatus.IN_TRANSIT, ShipmentStatus.RETURNED, ShipmentStatus.OUT_FOR_DELIVERY},
+    ShipmentStatus.OUT_FOR_DELIVERY: {
+        ShipmentStatus.DELIVERED,
+        ShipmentStatus.FAILED,
+        ShipmentStatus.RETURNED,
+    },
+    ShipmentStatus.FAILED: {
+        ShipmentStatus.IN_TRANSIT,
+        ShipmentStatus.RETURNED,
+        ShipmentStatus.OUT_FOR_DELIVERY,
+    },
     ShipmentStatus.DELIVERED: set(),  # Terminal
-    ShipmentStatus.RETURNED: set(),   # Terminal
+    ShipmentStatus.RETURNED: set(),  # Terminal
 }

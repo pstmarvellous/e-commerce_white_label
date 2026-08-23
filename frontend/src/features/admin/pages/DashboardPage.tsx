@@ -3,9 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/admin-api';
 import { adminKeys } from '../api/query-keys';
 import { StatCard } from '../components/StatCard';
-import { StatusBadge } from '../components/StatusBadge';
 import {
-  CreditCard,
   DollarSign,
   Headphones,
   Layers,
@@ -16,7 +14,7 @@ import {
 import { Link } from 'react-router-dom';
 
 export const DashboardPage: React.FC = () => {
-  const { data: metrics, isLoading } = useQuery({
+  const { data: metrics } = useQuery({
     queryKey: adminKeys.metrics(),
     queryFn: adminApi.getDashboardMetrics,
   });

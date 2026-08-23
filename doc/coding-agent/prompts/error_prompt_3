@@ -1,0 +1,290 @@
+# COMMERCEFORGE
+
+# PROMPT 29 — COMPLETE FRONTEND-TO-BACKEND AUDIT
+
+Perform a complete FRONTEND-TO-BACKEND COMPLETENESS AUDIT.
+
+The platform already contains backend and frontend implementations.
+
+Do not assume that a backend feature is complete because an API exists.
+
+Do not assume that a frontend feature is complete because a page exists.
+
+Your objective is to determine whether every important implemented CommerceForge capability can actually be used by a real user through the frontend.
+
+Do not add speculative new features.
+
+Focus on exposing, connecting, repairing, and completing existing intended functionality.
+
+==================================================
+AUDIT EVERY DOMAIN
+==================
+
+Inspect the following domains:
+
+* accounts
+* authorization
+* store configuration
+* catalog
+* product attributes
+* product variants
+* product images
+* inventory
+* cart
+* checkout
+* orders
+* payments
+* delivery
+* refunds
+* notifications
+* WhatsApp
+* recommendations
+* chatbot
+* analytics
+* administrative operations
+
+For each implemented capability, determine:
+
+1. Does the backend functionality actually exist?
+2. Is there an API route?
+3. Is the API accessible to the correct user?
+4. Is there a frontend route where applicable?
+5. Is there navigable UI?
+6. Does the UI use the real API?
+7. Does the UI correctly load data?
+8. Can the user create data where required?
+9. Can the user update data where required?
+10. Can the user delete or deactivate data where required?
+11. Are permissions enforced?
+12. Is there a loading state?
+13. Is there an empty state?
+14. Is there an error state?
+15. Is there validation feedback?
+16. Is there success feedback?
+17. Are all interactive controls functional?
+18. Is stale data refreshed after mutations?
+19. Is duplicate submission prevented where required?
+
+==================================================
+CUSTOMER STOREFRONT AUDIT
+=========================
+
+Verify actual user access to:
+
+* store home
+* product listing
+* category browsing
+* product search where implemented
+* filtering
+* sorting
+* product details
+* variant selection
+* product images
+* stock availability
+* add to cart
+* update cart quantity
+* remove cart item
+* checkout
+* address selection
+* delivery method
+* payment method
+* payment initialization
+* payment result
+* order confirmation
+* order history
+* order details
+* notifications
+* customer profile
+
+==================================================
+STORE ADMIN AUDIT
+=================
+
+Verify actual administrative access to:
+
+* store configuration
+* store profile
+* branding where implemented
+* product management
+* category management
+* attribute management
+* variant management
+* image management
+* inventory management
+* order management
+* payment visibility
+* refund management
+* delivery management
+* customer information according to permissions
+* analytics
+* notification management
+
+==================================================
+API CONSUMER AUDIT
+==================
+
+Identify:
+
+* backend endpoints with no frontend consumer
+* frontend API calls with no working backend endpoint
+* API calls using incorrect URLs
+* incorrect request payloads
+* incorrect response assumptions
+* pages using mock data despite real APIs existing
+* duplicated API clients
+* inconsistent authentication handling
+* mutations that do not invalidate or refresh data
+
+==================================================
+INTERACTION AUDIT
+=================
+
+Inspect every visible interactive control.
+
+Identify:
+
+* dead buttons
+* buttons with placeholder handlers
+* links with incorrect destinations
+* forms that do not submit
+* actions that do not reach the API
+* successful API calls with no visible UI update
+* destructive actions without appropriate confirmation where required
+* duplicate submissions
+
+==================================================
+FRONTEND COMPLETENESS MATRIX
+============================
+
+Create a matrix using:
+
+NOT_IMPLEMENTED
+
+Backend or frontend capability does not exist.
+
+PARTIAL
+
+Some layers exist but the workflow is incomplete.
+
+FUNCTIONAL
+
+The workflow appears connected and usable but has not been sufficiently tested.
+
+TESTED
+
+Relevant checks have actually been executed.
+
+VERIFIED
+
+The complete user workflow has been successfully executed.
+
+UNKNOWN
+
+Insufficient evidence is available.
+
+For each capability record:
+
+DOMAIN:
+CAPABILITY:
+BACKEND:
+API:
+FRONTEND ROUTE:
+REAL API INTEGRATION:
+AUTHORIZATION:
+LOADING:
+EMPTY:
+ERROR:
+SUCCESS FEEDBACK:
+INTERACTION STATUS:
+STATUS:
+ISSUES:
+
+==================================================
+IMPLEMENTATION PRIORITY
+=======================
+
+P0:
+
+Customer cannot:
+
+* browse products
+* view product details
+* manage cart
+* complete checkout
+* make payment
+* receive order confirmation
+* view orders
+
+Or administrators cannot perform essential:
+
+* product
+* inventory
+* order
+
+operations.
+
+P1:
+
+Important business workflows are inaccessible, broken, or incomplete.
+
+P2:
+
+Secondary functionality is incomplete.
+
+P3:
+
+Non-critical usability improvements.
+
+Implement and repair missing P0 and P1 workflows.
+
+Do not create unrelated features.
+
+==================================================
+COMPLETION REQUIREMENT
+======================
+
+Do not declare CommerceForge functionally complete until the primary customer and store administration workflows are connected to real APIs and usable end-to-end.
+
+At the end report:
+
+FRONTEND COMPLETENESS MATRIX
+
+P0 ISSUES:
+
+* item
+
+P1 ISSUES:
+
+* item
+
+P2 ISSUES:
+
+* item
+
+FIXES IMPLEMENTED:
+
+* item
+
+BACKEND FEATURES WITHOUT FRONTEND:
+
+* item
+
+FRONTEND FEATURES WITHOUT WORKING BACKEND:
+
+* item
+
+MOCK DATA REMAINING:
+
+* item
+
+DEAD INTERACTIONS REMAINING:
+
+* item
+
+VERIFIED WORKFLOWS:
+
+* item
+
+NEXT ACTION:
+
+* item

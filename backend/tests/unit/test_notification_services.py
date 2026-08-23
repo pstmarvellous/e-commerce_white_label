@@ -33,7 +33,9 @@ def test_user(db):
 
 @pytest.mark.django_db
 def test_render_template_string_interpolation():
-    template = "Hello {{ customer_name }}, order {{ order_number }} for ${{ total_amount }} is confirmed!"
+    template = (
+        "Hello {{ customer_name }}, order {{ order_number }} for ${{ total_amount }} is confirmed!"
+    )
     context = {
         "customer_name": "Alice",
         "order_number": "ORD-2026-0001",
@@ -55,12 +57,20 @@ def test_publish_business_event_multi_channel(test_user):
         recipient=test_user,
         recipient_email=test_user.email,
         recipient_phone=test_user.phone_number,
-        channels=[NotificationChannel.IN_APP, NotificationChannel.EMAIL, NotificationChannel.WHATSAPP],
+        channels=[
+            NotificationChannel.IN_APP,
+            NotificationChannel.EMAIL,
+            NotificationChannel.WHATSAPP,
+        ],
     )
     assert len(notifications) == 3
 
     channels_present = {n.channel for n in notifications}
-    assert channels_present == {NotificationChannel.IN_APP, NotificationChannel.EMAIL, NotificationChannel.WHATSAPP}
+    assert channels_present == {
+        NotificationChannel.IN_APP,
+        NotificationChannel.EMAIL,
+        NotificationChannel.WHATSAPP,
+    }
 
     # Verify each has a successful initial delivery record
     for n in notifications:

@@ -183,10 +183,14 @@ def test_already_processed_reservation_cannot_be_modified(sample_variant):
 @pytest.mark.django_db
 def test_bulk_reservation_atomic_rollback(sample_variant):
     cat = create_category(name="Tech")
-    prod = create_product(name="Cable", sku="CBL-01", base_price=Decimal("10.00"), category_id=str(cat.id))
+    prod = create_product(
+        name="Cable", sku="CBL-01", base_price=Decimal("10.00"), category_id=str(cat.id)
+    )
     attr = create_attribute(name="Length", code="length")
     val = create_attribute_value(attribute=attr, value="1m")
-    variant2 = create_product_variant(product=prod, sku="CBL-01-1M", attribute_value_ids=[str(val.id)])
+    variant2 = create_product_variant(
+        product=prod, sku="CBL-01-1M", attribute_value_ids=[str(val.id)]
+    )
 
     inv1 = get_or_create_inventory(variant=sample_variant, quantity=5)
     inv2 = get_or_create_inventory(variant=variant2, quantity=2)

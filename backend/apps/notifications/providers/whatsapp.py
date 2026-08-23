@@ -16,14 +16,25 @@ class WhatsAppCloudApiProvider(BaseNotificationProvider):
 
     def _get_api_config(self) -> dict[str, str]:
         return {
-            "access_token": getattr(settings, "WHATSAPP_ACCESS_TOKEN", "mock_whatsapp_access_token"),
-            "phone_number_id": getattr(settings, "WHATSAPP_PHONE_NUMBER_ID", "mock_phone_number_id"),
+            "access_token": getattr(
+                settings, "WHATSAPP_ACCESS_TOKEN", "mock_whatsapp_access_token"
+            ),
+            "phone_number_id": getattr(
+                settings, "WHATSAPP_PHONE_NUMBER_ID", "mock_phone_number_id"
+            ),
             "api_version": getattr(settings, "WHATSAPP_API_VERSION", "v18.0"),
         }
 
     def format_phone_number(self, phone: str) -> str:
         """Sanitize phone number to international E.164 digits without spaces or leading +."""
-        return phone.replace("+", "").replace(" ", "").replace("-", "").replace("(", "").replace(")", "").strip()
+        return (
+            phone.replace("+", "")
+            .replace(" ", "")
+            .replace("-", "")
+            .replace("(", "")
+            .replace(")", "")
+            .strip()
+        )
 
     def send_notification(
         self,
@@ -44,7 +55,9 @@ class WhatsAppCloudApiProvider(BaseNotificationProvider):
             return {
                 "is_success": False,
                 "provider_message_id": "",
-                "response_payload": {"error": {"message": "Invalid recipient phone number.", "code": 100}},
+                "response_payload": {
+                    "error": {"message": "Invalid recipient phone number.", "code": 100}
+                },
                 "error_message": "Meta Cloud API rejected phone number.",
             }
 

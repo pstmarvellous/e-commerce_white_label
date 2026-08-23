@@ -37,6 +37,13 @@ class RefundRequestAdmin(admin.ModelAdmin):
 
 @admin.register(RefundAuditLog)
 class RefundAuditLogAdmin(admin.ModelAdmin):
-    list_display = ("refund_request", "action", "from_status", "to_status", "performed_by", "created_at")
+    list_display = (
+        "refund_request",
+        "action",
+        "from_status",
+        "to_status",
+        "performed_by",
+        "created_at",
+    )
     list_filter = ("action", "created_at")
     search_fields = ("refund_request__order__order_number", "action", "notes")

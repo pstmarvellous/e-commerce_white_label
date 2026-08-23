@@ -110,28 +110,37 @@ def create_checkout_order(
         if variant:
             for vav in variant.attribute_values.all():
                 val = vav.attribute_value
-                attributes_snapshot.append({
-                    "attribute_name": val.attribute.name,
-                    "attribute_code": val.attribute.code,
-                    "value": val.value,
-                    "display_value": val.display_value or val.value,
-                })
+                attributes_snapshot.append(
+                    {
+                        "attribute_name": val.attribute.name,
+                        "attribute_code": val.attribute.code,
+                        "value": val.value,
+                        "display_value": val.display_value or val.value,
+                    }
+                )
 
-        validated_items_payload.append({
-            "cart_item": item,
-            "product": product,
-            "variant": variant,
-            "product_name": product.name,
-            "product_sku": product.sku,
-            "variant_name": variant.name if variant else "",
-            "variant_sku": variant.sku if variant else "",
-            "attributes_snapshot": attributes_snapshot,
-            "unit_price": live_price,
-            "quantity": item.quantity,
-            "line_total": line_total,
-        })
+        validated_items_payload.append(
+            {
+                "cart_item": item,
+                "product": product,
+                "variant": variant,
+                "product_name": product.name,
+                "product_sku": product.sku,
+                "variant_name": variant.name if variant else "",
+                "variant_sku": variant.sku if variant else "",
+                "attributes_snapshot": attributes_snapshot,
+                "unit_price": live_price,
+                "quantity": item.quantity,
+                "line_total": line_total,
+            }
+        )
 
-        if variant and hasattr(variant, "inventory") and variant.inventory and variant.inventory.is_trackable:
+        if (
+            variant
+            and hasattr(variant, "inventory")
+            and variant.inventory
+            and variant.inventory.is_trackable
+        ):
             items_to_reserve.append((variant.inventory, item.quantity))
 
     # 3. Calculate Delivery & Taxes
@@ -153,9 +162,7 @@ def create_checkout_order(
         )
 
     # Map reservations back to variants
-    reservation_by_variant_id = {
-        res.inventory.variant_id: res for res in reservations
-    }
+    reservation_by_variant_id = {res.inventory.variant_id: res for res in reservations}
 
     # 5. Create Order
     order = Order.objects.create(
@@ -163,7 +170,9 @@ def create_checkout_order(
         user=user if (user and user.is_authenticated) else None,
         customer_email=customer_email.strip().lower(),
         customer_phone=customer_phone.strip(),
-        status=OrderStatus.PAYMENT_PENDING if payment_method == PaymentMethod.CARD else OrderStatus.PENDING,
+        status=OrderStatus.PAYMENT_PENDING
+        if payment_method == PaymentMethod.CARD
+        else OrderStatus.PENDING,
         currency="USD",
         subtotal=subtotal,
         shipping_cost=shipping_cost,
@@ -240,7 +249,10 @@ def transition_order_status(
     # If transitioning to PAYMENT_CONFIRMED, consume stock for all reserved order items
     if to_status == OrderStatus.PAYMENT_CONFIRMED:
         for item in order.items.select_related("inventory_reservation").all():
-            if item.inventory_reservation and item.inventory_reservation.status == ReservationStatus.RESERVED:
+            if (
+                item.inventory_reservation
+                and item.inventory_reservation.status == ReservationStatus.RESERVED
+            ):
                 confirm_reservation(
                     reservation_or_id=item.inventory_reservation,
                     reason=f"Payment confirmed for order {order.order_number}",
@@ -297,7 +309,10 @@ def cancel_order(
     if from_status in {OrderStatus.PENDING, OrderStatus.PAYMENT_PENDING}:
         # Stock was only reserved, release holds
         for item in order.items.select_related("inventory_reservation").all():
-            if item.inventory_reservation and item.inventory_reservation.status == ReservationStatus.RESERVED:
+            if (
+                item.inventory_reservation
+                and item.inventory_reservation.status == ReservationStatus.RESERVED
+            ):
                 release_reservation(
                     reservation_or_id=item.inventory_reservation,
                     reason=f"Order {order.order_number} cancelled: {reason}",

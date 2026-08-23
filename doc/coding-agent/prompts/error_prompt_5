@@ -1,0 +1,286 @@
+# COMMERCEFORGE
+
+# PROMPT 31 — PRODUCTION READINESS AND REGRESSION STABILIZATION
+
+Enter FINAL STABILIZATION MODE.
+
+The objective is not to add new features.
+
+The objective is to determine whether the existing CommerceForge codebase is stable enough for deployment and whether recent bug fixes introduced regressions.
+
+Inspect and test the actual repository.
+
+Do not claim production readiness without evidence.
+
+==================================================
+STEP 1 — REPOSITORY HEALTH
+==========================
+
+Inspect:
+
+* repository structure
+* environment configuration
+* dependency consistency
+* unused or missing imports
+* broken module references
+* duplicate implementations
+* dead code where clearly identifiable
+* configuration inconsistencies
+* backend startup
+* frontend startup
+
+Fix clear blocking errors.
+
+Avoid broad cosmetic refactoring.
+
+==================================================
+STEP 2 — DATABASE HEALTH
+========================
+
+Validate:
+
+* migration consistency
+* unapplied migrations
+* migration dependency errors
+* model and migration mismatches
+* missing indexes for critical lookup paths where evident
+* unique constraints for critical business identifiers
+* foreign key integrity
+* dangerous cascade behavior
+* transaction-sensitive workflows
+
+Do not generate destructive migrations merely to eliminate warnings.
+
+==================================================
+STEP 3 — BACKEND QUALITY CHECK
+==============================
+
+Run applicable checks:
+
+* Django system checks
+* unit tests
+* service tests
+* API tests
+* linting
+* formatting checks
+* type checks where configured
+
+Fix errors caused by the current codebase.
+
+Do not hide failures by disabling tests.
+
+==================================================
+STEP 4 — FRONTEND QUALITY CHECK
+===============================
+
+Run applicable checks:
+
+* TypeScript type checking
+* linting
+* tests
+* production build
+
+Inspect for:
+
+* build failures
+* type errors
+* broken imports
+* dead routes
+* API integration failures
+* environment variable issues
+* production-only failures where detectable
+
+==================================================
+STEP 5 — CRITICAL TRANSACTION REGRESSION
+========================================
+
+Re-test after recent fixes:
+
+INVENTORY:
+
+* concurrent purchase
+* last-item purchase
+* duplicate checkout
+* cancellation or failure behavior
+
+PAYMENTS:
+
+* duplicate webhook
+* payment verification
+* duplicate provider event
+* payment/order consistency
+
+ORDERS:
+
+* controlled status transitions
+* duplicate processing
+* historical order integrity
+
+REFUNDS:
+
+* duplicate refund prevention
+* amount consistency
+
+==================================================
+STEP 6 — SECURITY REGRESSION
+============================
+
+Re-test:
+
+* authentication
+* authorization
+* object ownership
+* store isolation
+* admin privilege boundaries
+* customer order isolation
+* payment webhook validation
+* unsafe client-controlled fields
+
+Prioritize actual exploitable authorization failures.
+
+==================================================
+STEP 7 — ASYNC PROCESSING
+=========================
+
+Validate configured background infrastructure.
+
+Test where possible:
+
+* task dispatch
+* task execution
+* retry
+* failure handling
+* duplicate execution
+* notification behavior
+
+Confirm that critical business transactions do not depend on incorrectly assumed task success.
+
+==================================================
+STEP 8 — END-TO-END SMOKE TEST
+==============================
+
+Perform final smoke testing:
+
+CUSTOMER:
+
+Browse
+
+→ Product
+
+→ Variant
+
+→ Cart
+
+→ Checkout
+
+→ Payment
+
+→ Order confirmation
+
+→ Order history
+
+STORE ADMIN:
+
+Login
+
+→ Product management
+
+→ Inventory
+
+→ Order management
+
+→ Payment visibility
+
+→ Delivery/refund workflows where implemented
+
+==================================================
+PRODUCTION READINESS GATES
+==========================
+
+A deployment candidate must satisfy all applicable gates:
+
+[ ] Backend starts successfully
+[ ] Frontend production build succeeds
+[ ] Critical migrations are valid
+[ ] Critical backend tests pass
+[ ] Critical frontend checks pass
+[ ] Customer can browse products
+[ ] Customer can manage cart
+[ ] Customer can checkout
+[ ] Payment workflow is correctly handled
+[ ] Payment duplicate events are idempotent
+[ ] Inventory does not oversell under tested scenarios
+[ ] Orders maintain consistent state
+[ ] Critical authorization boundaries are enforced
+[ ] Store isolation is enforced where applicable
+[ ] No known CRITICAL defect remains
+[ ] No unresolved P0 workflow failure remains
+[ ] Recent fixes have been regression-tested
+[ ] External-service limitations are documented
+
+==================================================
+FINAL REPORT
+============
+
+PRODUCTION STABILIZATION REPORT
+
+REPOSITORY HEALTH:
+PASS / FAIL / PARTIAL
+
+DATABASE:
+PASS / FAIL / PARTIAL
+
+BACKEND CHECKS:
+PASS / FAIL / PARTIAL
+
+FRONTEND CHECKS:
+PASS / FAIL / PARTIAL
+
+INVENTORY INTEGRITY:
+PASS / FAIL / PARTIAL
+
+PAYMENT INTEGRITY:
+PASS / FAIL / PARTIAL
+
+ORDER INTEGRITY:
+PASS / FAIL / PARTIAL
+
+SECURITY:
+PASS / FAIL / PARTIAL
+
+ASYNC PROCESSING:
+PASS / FAIL / PARTIAL
+
+END-TO-END SMOKE TEST:
+PASS / FAIL / PARTIAL
+
+CRITICAL ISSUES REMAINING:
+
+* item
+
+HIGH ISSUES REMAINING:
+
+* item
+
+KNOWN EXTERNAL LIMITATIONS:
+
+* item
+
+TESTS ACTUALLY RUN:
+
+* command
+* result
+
+FILES CHANGED:
+
+* file
+
+FINAL DECISION:
+
+NOT READY
+
+CONDITIONALLY READY
+
+READY FOR DEPLOYMENT
+
+Never choose READY FOR DEPLOYMENT if a known CRITICAL issue, unresolved P0 workflow failure, or unverified critical transaction remains.

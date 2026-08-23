@@ -5,7 +5,7 @@ import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
 import { ProductCard } from '../components/ProductCard';
 import { RecommendationCarousel } from '../components/RecommendationCarousel';
-import { ArrowRight, CheckCircle2, RotateCcw, ShieldCheck, Sparkles, Truck } from 'lucide-react';
+import { ArrowRight, RotateCcw, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   const { data: config } = useQuery({

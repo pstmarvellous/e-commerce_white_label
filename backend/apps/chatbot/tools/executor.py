@@ -47,7 +47,9 @@ def execute_tool(
 
         category = arguments.get("category")
         if category:
-            qs = qs.filter(Q(category__name__icontains=category) | Q(category__slug__icontains=category))
+            qs = qs.filter(
+                Q(category__name__icontains=category) | Q(category__slug__icontains=category)
+            )
 
         min_price = arguments.get("min_price")
         if min_price is not None:
@@ -113,7 +115,11 @@ def execute_tool(
         is_authorized = False
         if user and (user.is_staff or user.is_superuser or order.user == user):
             is_authorized = True
-        elif session and session.customer_email and order.customer_email.lower() == session.customer_email.lower():
+        elif (
+            session
+            and session.customer_email
+            and order.customer_email.lower() == session.customer_email.lower()
+        ):
             is_authorized = True
 
         if not is_authorized:
@@ -167,8 +173,12 @@ def execute_tool(
             "carrier": shipment.carrier,
             "status": shipment.status,
             "order_number": shipment.order.order_number,
-            "shipped_at": shipment.shipped_at.strftime("%Y-%m-%d %H:%M UTC") if shipment.shipped_at else None,
-            "estimated_delivery": shipment.estimated_delivery_date.isoformat() if shipment.estimated_delivery_date else None,
+            "shipped_at": shipment.shipped_at.strftime("%Y-%m-%d %H:%M UTC")
+            if shipment.shipped_at
+            else None,
+            "estimated_delivery": shipment.estimated_delivery_date.isoformat()
+            if shipment.estimated_delivery_date
+            else None,
             "events": events_data,
         }
 
@@ -194,8 +204,16 @@ def execute_tool(
         return {
             "store_name": store_config.name if store_config else "CommerceForge",
             "delivery_methods": [
-                {"name": "Standard Delivery", "estimated_days": "3-5 business days", "cost": "$5.00 (Free over $100)"},
-                {"name": "Express Delivery", "estimated_days": "1-2 business days", "cost": "$15.00"},
+                {
+                    "name": "Standard Delivery",
+                    "estimated_days": "3-5 business days",
+                    "cost": "$5.00 (Free over $100)",
+                },
+                {
+                    "name": "Express Delivery",
+                    "estimated_days": "1-2 business days",
+                    "cost": "$15.00",
+                },
             ],
             "operating_regions": "Nationwide & Select International Territories",
         }

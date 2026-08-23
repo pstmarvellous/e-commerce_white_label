@@ -67,7 +67,9 @@ def add_to_cart(
 
     product = get_product_by_id(product_id=product_id)
     if product.status != ProductStatus.ACTIVE:
-        raise ItemUnavailableError(f"Product '{product.name}' is currently unavailable for purchase.")
+        raise ItemUnavailableError(
+            f"Product '{product.name}' is currently unavailable for purchase."
+        )
 
     variant = None
     if variant_id:
@@ -77,7 +79,9 @@ def add_to_cart(
                 f"Variant '{variant.sku}' does not belong to product '{product.name}'."
             )
         if not variant.is_active:
-            raise ItemUnavailableError(f"Variant '{variant.sku}' is inactive and cannot be purchased.")
+            raise ItemUnavailableError(
+                f"Variant '{variant.sku}' is inactive and cannot be purchased."
+            )
     else:
         if product.variants.filter(is_active=True).exists():
             raise InvalidCartOperationError(

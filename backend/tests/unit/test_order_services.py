@@ -43,8 +43,18 @@ def checkout_setup(db):
     val_10 = create_attribute_value(attribute=attr, value="10")
     val_11 = create_attribute_value(attribute=attr, value="11")
 
-    var_10 = create_product_variant(product=prod, sku="TRS-100-10", base_price=Decimal("120.00"), attribute_value_ids=[str(val_10.id)])
-    var_11 = create_product_variant(product=prod, sku="TRS-100-11", base_price=Decimal("130.00"), attribute_value_ids=[str(val_11.id)])
+    var_10 = create_product_variant(
+        product=prod,
+        sku="TRS-100-10",
+        base_price=Decimal("120.00"),
+        attribute_value_ids=[str(val_10.id)],
+    )
+    var_11 = create_product_variant(
+        product=prod,
+        sku="TRS-100-11",
+        base_price=Decimal("130.00"),
+        attribute_value_ids=[str(val_11.id)],
+    )
 
     inv_10 = get_or_create_inventory(variant=var_10, quantity=10)
     inv_11 = get_or_create_inventory(variant=var_11, quantity=3)

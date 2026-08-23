@@ -54,7 +54,12 @@ def payment_test_setup(db):
     )
     attr = create_attribute(name="Color", code="color")
     val_black = create_attribute_value(attribute=attr, value="Black")
-    var = create_product_variant(product=prod, sku="WH-01-BLK", base_price=Decimal("100.00"), attribute_value_ids=[str(val_black.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="WH-01-BLK",
+        base_price=Decimal("100.00"),
+        attribute_value_ids=[str(val_black.id)],
+    )
     get_or_create_inventory(variant=var, quantity=10)
 
     cart, _ = get_or_create_cart(user=user)
@@ -133,8 +138,18 @@ def test_stripe_initialization_and_signature_validation(payment_test_setup):
     sig = hmac.new(secret, f"{ts}.".encode() + raw_body, hashlib.sha256).hexdigest()
     header_val = f"t={ts},v1={sig}"
 
-    assert provider.verify_webhook_signature(raw_body=raw_body, headers={"stripe-signature": header_val}) is True
-    assert provider.verify_webhook_signature(raw_body=raw_body, headers={"stripe-signature": "t=123,v1=bad_sig"}) is False
+    assert (
+        provider.verify_webhook_signature(
+            raw_body=raw_body, headers={"stripe-signature": header_val}
+        )
+        is True
+    )
+    assert (
+        provider.verify_webhook_signature(
+            raw_body=raw_body, headers={"stripe-signature": "t=123,v1=bad_sig"}
+        )
+        is False
+    )
 
 
 @pytest.mark.django_db
@@ -206,6 +221,7 @@ def test_verification_security_checks_amount_and_currency_mismatch(payment_test_
 
     # Inject tampered provider into registry for this test
     from apps.payments.providers import factory
+
     factory._PROVIDER_REGISTRY[PaymentProviderName.PAYSTACK] = TamperedProvider
 
     try:
@@ -255,13 +271,17 @@ def test_payment_refund_flow(payment_test_setup):
     assert payment.status == PaymentStatus.SUCCEEDED
 
     # 1. Partial refund of $50.00
-    p1 = refund_order_payment(payment_or_id=payment, amount=Decimal("50.00"), reason="Customer requested partial return")
+    p1 = refund_order_payment(
+        payment_or_id=payment, amount=Decimal("50.00"), reason="Customer requested partial return"
+    )
     assert p1.status == PaymentStatus.PARTIALLY_REFUNDED
     assert p1.refunded_amount == Decimal("50.00")
     assert p1.refundable_amount == Decimal("55.00")
 
     # 2. Remaining refund of $55.00
-    p2 = refund_order_payment(payment_or_id=payment, amount=Decimal("55.00"), reason="Return finalized")
+    p2 = refund_order_payment(
+        payment_or_id=payment, amount=Decimal("55.00"), reason="Return finalized"
+    )
     assert p2.status == PaymentStatus.REFUNDED
     assert p2.refunded_amount == Decimal("105.00")
     assert p2.refundable_amount == Decimal("0.00")

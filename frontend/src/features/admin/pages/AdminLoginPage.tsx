@@ -33,15 +33,25 @@ export const AdminLoginPage: React.FC = () => {
     setErrorMessage('');
     try {
       const res: any = await apiClient.post('/auth/login/', data);
-      const user = res.user || res.data?.user;
-      const accessToken = res.access_token || res.data?.access_token;
-      const refreshToken = res.refresh_token || res.data?.refresh_token;
+      const user = res.data?.user || res.user;
+      const accessToken =
+        res.data?.tokens?.access ||
+        res.tokens?.access ||
+        res.access_token ||
+        res.data?.access_token;
+      const refreshToken =
+        res.data?.tokens?.refresh ||
+        res.tokens?.refresh ||
+        res.refresh_token ||
+        res.data?.refresh_token;
 
       if (accessToken) {
         localStorage.setItem('access_token', accessToken);
         if (refreshToken) localStorage.setItem('refresh_token', refreshToken);
         setAuth(user, accessToken, refreshToken || '');
         navigate('/admin');
+      } else {
+        setErrorMessage('Authentication succeeded but failed to parse login credentials response.');
       }
     } catch (err: any) {
       setErrorMessage(err?.message || 'Authentication failed. Please check your credentials.');

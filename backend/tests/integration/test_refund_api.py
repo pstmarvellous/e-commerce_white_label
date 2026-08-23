@@ -62,7 +62,12 @@ def refundable_order(db, customer_user):
     )
     attr = create_attribute(name="Size", code="size")
     val_s = create_attribute_value(attribute=attr, value="S")
-    var = create_product_variant(product=prod, sku="SFD-01-S", base_price=Decimal("95.00"), attribute_value_ids=[str(val_s.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="SFD-01-S",
+        base_price=Decimal("95.00"),
+        attribute_value_ids=[str(val_s.id)],
+    )
     get_or_create_inventory(variant=var, quantity=15)
 
     cart, _ = get_or_create_cart(user=customer_user)
@@ -135,7 +140,9 @@ def test_customer_refund_request_api_workflow(customer_user, other_customer_user
 
 
 @pytest.mark.django_db
-def test_admin_refund_review_and_approval_workflow(store_admin_user, customer_user, refundable_order):
+def test_admin_refund_review_and_approval_workflow(
+    store_admin_user, customer_user, refundable_order
+):
     order = refundable_order["order"]
     client = APIClient()
     client.force_authenticate(user=customer_user)
@@ -210,7 +217,10 @@ def test_admin_refund_rejection_workflow(store_admin_user, customer_user, refund
     )
     assert reject_res.status_code == status.HTTP_200_OK
     assert reject_res.json()["data"]["status"] == RefundStatus.REJECTED
-    assert reject_res.json()["data"]["rejection_reason"] == "Final sale item not eligible for buyer remorse returns"
+    assert (
+        reject_res.json()["data"]["rejection_reason"]
+        == "Final sale item not eligible for buyer remorse returns"
+    )
 
 
 @pytest.mark.django_db

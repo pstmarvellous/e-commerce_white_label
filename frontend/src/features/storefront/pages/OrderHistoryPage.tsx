@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
 import { StatusBadge } from '../../admin/components/StatusBadge';
-import { ChevronRight, Package, ShoppingBag } from 'lucide-react';
+import { ChevronRight, ShoppingBag } from 'lucide-react';
 
 export const OrderHistoryPage: React.FC = () => {
   const { data, isLoading } = useQuery({

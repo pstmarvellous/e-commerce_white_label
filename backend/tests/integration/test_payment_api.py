@@ -60,7 +60,12 @@ def payment_api_setup(db):
     )
     attr = create_attribute(name="Size", code="size")
     val_m = create_attribute_value(attribute=attr, value="M")
-    var_m = create_product_variant(product=prod, sku="LS-10-M", base_price=Decimal("60.00"), attribute_value_ids=[str(val_m.id)])
+    var_m = create_product_variant(
+        product=prod,
+        sku="LS-10-M",
+        base_price=Decimal("60.00"),
+        attribute_value_ids=[str(val_m.id)],
+    )
     get_or_create_inventory(variant=var_m, quantity=15)
     return {"product": prod, "variant": var_m}
 

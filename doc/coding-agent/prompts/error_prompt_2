@@ -1,0 +1,364 @@
+# COMMERCEFORGE
+
+# PROMPT 28 — ERROR HUNTING MODE
+
+Enter ERROR HUNTING MODE.
+
+The platform has already been implemented.
+
+Do not add unrelated new features.
+
+Do not rewrite working architecture.
+
+Your objective is to discover, reproduce, prioritize, and fix defects in the existing CommerceForge codebase.
+
+Inspect actual code before making changes.
+
+Test behavior where possible.
+
+Do not assume an implementation works because the code exists.
+
+==================================================
+AUTHENTICATION
+==============
+
+Inspect and test:
+
+* login failure handling
+* logout
+* expired sessions or tokens
+* invalid tokens
+* inactive accounts
+* duplicate registration
+* password reset abuse
+* password reset token reuse
+* account enumeration
+* protected routes
+* frontend/backend authentication mismatch
+
+==================================================
+AUTHORIZATION AND STORE ISOLATION
+=================================
+
+Test for:
+
+* customer accessing another customer's order
+* customer accessing another customer's address
+* staff accessing unauthorized store data
+* store administrator accessing another store
+* store ID spoofing
+* object ID manipulation
+* role spoofing from frontend input
+* unauthorized order modification
+* unauthorized refund
+* unauthorized inventory modification
+* unauthorized product modification
+
+==================================================
+CATALOG
+=======
+
+Inspect:
+
+* duplicate products
+* duplicate SKU
+* duplicate variants
+* invalid variant attribute combinations
+* inactive products appearing in storefront
+* deleted products remaining purchasable
+* deleted variants remaining in cart
+* broken product images
+* invalid attribute values
+* orphaned variants
+* invalid pagination
+* invalid filtering
+* invalid sorting
+
+==================================================
+INVENTORY
+=========
+
+This is a high-priority transactional domain.
+
+Test:
+
+* negative stock
+* overselling
+* concurrent checkout
+* two customers buying the last item simultaneously
+* duplicate stock deduction
+* stock deduction after failed payment
+* stock restoration after cancellation where required
+* stock restoration after failed order creation
+* duplicate cancellation
+* inventory update race conditions
+* incorrect stock availability display
+
+Verify that race-sensitive operations use proper transactions and row-level locking where required.
+
+==================================================
+CART
+====
+
+Test:
+
+* duplicate cart items
+* quantity below minimum
+* zero quantity
+* negative quantity
+* excessive quantity
+* product removed after being added to cart
+* variant removed after being added to cart
+* product becomes inactive
+* price changes after item enters cart
+* inventory changes after item enters cart
+* concurrent cart updates
+* duplicate requests
+* cart ownership violations
+
+==================================================
+CHECKOUT
+========
+
+Test:
+
+* duplicate checkout submission
+* browser refresh during checkout
+* double-clicking payment or submit button
+* checkout with empty cart
+* checkout with inactive product
+* checkout with insufficient stock
+* price tampering
+* discount tampering
+* shipping fee tampering
+* total amount tampering
+* payment initialization failure
+* network interruption
+* retry after partial failure
+* order creation succeeds but payment initialization fails
+* payment succeeds but frontend does not receive confirmation
+
+==================================================
+ORDERS
+======
+
+Test:
+
+* duplicate order creation
+* duplicate order confirmation
+* invalid order status transitions
+* cancelled order fulfillment
+* fulfilled order cancellation
+* historical order values changing after product edits
+* order totals becoming inconsistent
+* order items without valid snapshots
+* customer accessing another customer's order
+* concurrent status updates
+* retry behavior
+
+==================================================
+PAYMENTS
+========
+
+Test every implemented provider.
+
+Inspect:
+
+* initialization failure
+* verification failure
+* provider timeout
+* invalid payment reference
+* reused payment reference
+* amount mismatch
+* currency mismatch
+* duplicate webhook
+* delayed webhook
+* out-of-order webhook
+* invalid webhook signature
+* webhook replay
+* duplicate payment verification
+* payment succeeds twice logically
+* order marked paid twice
+* inventory deducted twice
+* duplicate payment records
+
+For every payment event, verify idempotency.
+
+Never trust client-provided payment status.
+
+==================================================
+REFUNDS
+=======
+
+Test:
+
+* refund on unpaid order
+* refund on invalid order state
+* duplicate refund request
+* concurrent refund request
+* refund exceeding paid amount
+* multiple partial refunds exceeding order total
+* provider refund failure
+* provider timeout
+* delayed refund confirmation
+* duplicate refund webhook
+
+==================================================
+DELIVERY
+========
+
+Inspect:
+
+* invalid address
+* missing delivery method
+* invalid delivery fee
+* unauthorized delivery updates
+* invalid status transitions
+* duplicate assignment
+* cancelled order delivery
+* delivered order reverting incorrectly
+
+==================================================
+ASYNC TASKS
+===========
+
+Test:
+
+* task retry
+* duplicate task execution
+* task failure
+* partial processing
+* external service timeout
+* Redis failure behavior where testable
+* task result persistence
+* duplicate notification
+* notification failure
+* task recovery
+
+Do not assume a queued task completed successfully.
+
+==================================================
+FRONTEND
+========
+
+Inspect for:
+
+* dead buttons
+* broken links
+* broken routes
+* blank pages
+* infinite loading
+* unhandled API errors
+* missing loading states
+* missing empty states
+* missing error states
+* forms that do not submit
+* forms that submit twice
+* incorrect validation
+* stale data after mutation
+* missing success feedback
+* unauthorized page access
+* pages using temporary mock data
+* incorrect API endpoint integration
+
+==================================================
+API AND VALIDATION
+==================
+
+Inspect for:
+
+* missing authentication
+* missing object-level authorization
+* weak validation
+* incorrect serializer behavior
+* inconsistent errors
+* invalid pagination
+* unbounded queries where pagination is required
+* duplicate operations
+* missing idempotency
+* unsafe client-controlled fields
+
+==================================================
+PRIORITIZATION
+==============
+
+Classify every issue:
+
+CRITICAL
+HIGH
+MEDIUM
+LOW
+
+Fix all CRITICAL and HIGH issues discovered.
+
+Fix MEDIUM issues when the fix is localized and low-risk.
+
+Do not perform broad refactoring merely to address LOW issues.
+
+==================================================
+FIXING PROCESS
+==============
+
+For every defect:
+
+1. Reproduce it.
+2. Record expected behavior.
+3. Record actual behavior.
+4. Identify root cause.
+5. Apply the smallest safe fix.
+6. Add or update a regression test where appropriate.
+7. Re-run relevant checks.
+8. Reproduce the original scenario again.
+9. Confirm the defect is resolved.
+
+Do not stop after identifying an issue.
+
+Do not mark an issue fixed without re-testing it.
+
+==================================================
+COMPLETION FORMAT
+=================
+
+ERROR HUNT REPORT
+
+CRITICAL:
+
+* issue
+* reproduction
+* root cause
+* fix
+* verification result
+
+HIGH:
+
+* issue
+* reproduction
+* root cause
+* fix
+* verification result
+
+MEDIUM:
+
+* issue
+* recommendation or fix
+
+LOW:
+
+* issue
+
+FILES CHANGED:
+
+* file
+
+TESTS RUN:
+
+* command
+* actual result
+
+REMAINING RISKS:
+
+* item
+
+NEXT ACTION:
+
+* item

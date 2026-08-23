@@ -60,17 +60,22 @@ class CustomerRefundRequestCreateView(APIView):
 
 
 class CustomerRefundRequestListView(APIView):
-    """List all refund requests submitted by the authenticated customer."""
+    """List all refund requests submitted by the authenticated customer or submit a new one."""
 
     permission_classes = (permissions.IsAuthenticated,)
     pagination_class = StandardResultsSetPagination
 
     def get(self, request: Request) -> Response:
-        refunds = list_customer_refund_requests(user=request.user)
+        status_param = request.query_params.get("status")
+        refunds = list_customer_refund_requests(user=request.user, status=status_param)
+
         paginator = self.pagination_class()
         page = paginator.paginate_queryset(refunds, request)
         serializer = RefundRequestListSerializer(page, many=True)
         return paginator.get_paginated_response(serializer.data)
+
+    def post(self, request: Request) -> Response:
+        return CustomerRefundRequestCreateView().post(request)
 
 
 class CustomerRefundRequestDetailView(APIView):

@@ -42,7 +42,12 @@ def delivery_setup(db):
     )
     attr = create_attribute(name="Size", code="size")
     val_l = create_attribute_value(attribute=attr, value="L")
-    var = create_product_variant(product=prod, sku="WJ-01-L", base_price=Decimal("150.00"), attribute_value_ids=[str(val_l.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="WJ-01-L",
+        base_price=Decimal("150.00"),
+        attribute_value_ids=[str(val_l.id)],
+    )
     get_or_create_inventory(variant=var, quantity=10)
 
     cart, _ = get_or_create_cart(user=user)
@@ -116,7 +121,9 @@ def test_shipment_transitions_and_order_synchronization(delivery_setup):
     shipment = create_shipment_for_order(order=order, user=user)
 
     # 1. Processing
-    s1 = update_shipment_status(shipment_or_id=shipment, status=ShipmentStatus.PROCESSING, user=user)
+    s1 = update_shipment_status(
+        shipment_or_id=shipment, status=ShipmentStatus.PROCESSING, user=user
+    )
     assert s1.status == ShipmentStatus.PROCESSING
 
     # 2. Picked up
@@ -129,18 +136,30 @@ def test_shipment_transitions_and_order_synchronization(delivery_setup):
     assert order.status == OrderStatus.SHIPPED
 
     # 3. In Transit
-    s3 = update_shipment_status(shipment_or_id=shipment, status=ShipmentStatus.IN_TRANSIT, location="Hub 4", user=user)
+    s3 = update_shipment_status(
+        shipment_or_id=shipment, status=ShipmentStatus.IN_TRANSIT, location="Hub 4", user=user
+    )
     assert s3.status == ShipmentStatus.IN_TRANSIT
 
     # 4. Out for Delivery
-    s4 = update_shipment_status(shipment_or_id=shipment, status=ShipmentStatus.OUT_FOR_DELIVERY, location="Chicago Local Van", user=user)
+    s4 = update_shipment_status(
+        shipment_or_id=shipment,
+        status=ShipmentStatus.OUT_FOR_DELIVERY,
+        location="Chicago Local Van",
+        user=user,
+    )
     assert s4.status == ShipmentStatus.OUT_FOR_DELIVERY
 
     order.refresh_from_db()
     assert order.status == OrderStatus.OUT_FOR_DELIVERY
 
     # 5. Delivered
-    s5 = update_shipment_status(shipment_or_id=shipment, status=ShipmentStatus.DELIVERED, location="Customer Front Door", user=user)
+    s5 = update_shipment_status(
+        shipment_or_id=shipment,
+        status=ShipmentStatus.DELIVERED,
+        location="Customer Front Door",
+        user=user,
+    )
     assert s5.status == ShipmentStatus.DELIVERED
     assert s5.delivered_at is not None
 

@@ -51,7 +51,12 @@ def chatbot_test_setup(db):
     )
     attr = create_attribute(name="Size", code="size")
     val_l = create_attribute_value(attribute=attr, value="L")
-    var = create_product_variant(product=prod, sku="WPJ-01-L", base_price=Decimal("180.00"), attribute_value_ids=[str(val_l.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="WPJ-01-L",
+        base_price=Decimal("180.00"),
+        attribute_value_ids=[str(val_l.id)],
+    )
     get_or_create_inventory(variant=var, quantity=20)
 
     # Alice's order
@@ -60,11 +65,21 @@ def chatbot_test_setup(db):
     order_alice = create_checkout_order(
         cart=cart,
         customer_email=user_alice.email,
-        shipping_address={"full_name": "Alice", "phone_number": "+123", "street_address_1": "1 Park Way", "city": "Boston", "state_or_province": "MA", "postal_code": "02108", "country": "US"},
+        shipping_address={
+            "full_name": "Alice",
+            "phone_number": "+123",
+            "street_address_1": "1 Park Way",
+            "city": "Boston",
+            "state_or_province": "MA",
+            "postal_code": "02108",
+            "country": "US",
+        },
         delivery_option="STANDARD",
         user=user_alice,
     )
-    order_alice = transition_order_status(order_or_id=order_alice, to_status=OrderStatus.PAYMENT_CONFIRMED)
+    order_alice = transition_order_status(
+        order_or_id=order_alice, to_status=OrderStatus.PAYMENT_CONFIRMED
+    )
     Payment.objects.create(
         order=order_alice,
         provider=PaymentProviderName.STRIPE,

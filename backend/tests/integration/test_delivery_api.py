@@ -61,7 +61,12 @@ def sample_confirmed_order(db, customer_user):
     )
     attr = create_attribute(name="Size", code="size")
     val_9 = create_attribute_value(attribute=attr, value="9")
-    var = create_product_variant(product=prod, sku="RS-99-9", base_price=Decimal("80.00"), attribute_value_ids=[str(val_9.id)])
+    var = create_product_variant(
+        product=prod,
+        sku="RS-99-9",
+        base_price=Decimal("80.00"),
+        attribute_value_ids=[str(val_9.id)],
+    )
     get_or_create_inventory(variant=var, quantity=20)
 
     cart, _ = get_or_create_cart(user=customer_user)
@@ -86,7 +91,9 @@ def sample_confirmed_order(db, customer_user):
 
 
 @pytest.mark.django_db
-def test_public_tracking_and_customer_order_shipment_api(customer_user, other_customer_user, sample_confirmed_order):
+def test_public_tracking_and_customer_order_shipment_api(
+    customer_user, other_customer_user, sample_confirmed_order
+):
     shipment = create_shipment_for_order(
         order=sample_confirmed_order,
         carrier=DeliveryCarrier.MANUAL,

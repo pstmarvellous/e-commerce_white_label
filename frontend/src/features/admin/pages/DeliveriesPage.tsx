@@ -7,7 +7,7 @@ import { DataTable, Column } from '../components/DataTable';
 import { StatusBadge } from '../components/StatusBadge';
 import { Modal } from '../components/Modal';
 import { PermissionGuard } from '../auth/PermissionGuard';
-import { MapPin, Plus, Truck } from 'lucide-react';
+import { Plus, Truck } from 'lucide-react';
 
 export const DeliveriesPage: React.FC = () => {
   const queryClient = useQueryClient();

@@ -37,12 +37,16 @@ class RefundReason:
 
 
 ALLOWED_REFUND_TRANSITIONS: dict[str, set[str]] = {
-    RefundStatus.REQUESTED: {RefundStatus.UNDER_REVIEW, RefundStatus.APPROVED, RefundStatus.REJECTED},
+    RefundStatus.REQUESTED: {
+        RefundStatus.UNDER_REVIEW,
+        RefundStatus.APPROVED,
+        RefundStatus.REJECTED,
+    },
     RefundStatus.UNDER_REVIEW: {RefundStatus.APPROVED, RefundStatus.REJECTED},
     RefundStatus.APPROVED: {RefundStatus.PROCESSING, RefundStatus.COMPLETED, RefundStatus.FAILED},
     RefundStatus.PROCESSING: {RefundStatus.COMPLETED, RefundStatus.FAILED},
     RefundStatus.REJECTED: set(),  # Terminal
-    RefundStatus.COMPLETED: set(), # Terminal
+    RefundStatus.COMPLETED: set(),  # Terminal
     RefundStatus.FAILED: {RefundStatus.PROCESSING, RefundStatus.COMPLETED},
 }
 

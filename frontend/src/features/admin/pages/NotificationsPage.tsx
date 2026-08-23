@@ -33,7 +33,7 @@ export const NotificationsPage: React.FC = () => {
 
   const handleOpenEdit = (t: AdminNotificationTemplate) => {
     setSelectedTemplate(t);
-    setSubject(t.subject || '');
+    setSubject(t.title_template || t.subject || '');
     setBody(t.body_template || '');
     setWhatsappTemplate(t.whatsapp_template_name || '');
   };
@@ -44,9 +44,11 @@ export const NotificationsPage: React.FC = () => {
     updateMutation.mutate({
       id: selectedTemplate.id,
       updates: {
-        subject,
+        title_template: subject,
         body_template: body,
         whatsapp_template_name: whatsappTemplate,
+        event_type: selectedTemplate.event_type,
+        channel: selectedTemplate.channel,
       },
     });
   };

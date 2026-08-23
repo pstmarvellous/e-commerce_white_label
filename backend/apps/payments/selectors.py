@@ -1,4 +1,3 @@
-
 from django.db.models import Q, QuerySet
 
 from .exceptions import PaymentNotFoundError
@@ -8,10 +7,7 @@ from .models import Payment, WebhookEvent
 def get_payment_by_reference(reference: str) -> Payment:
     """Retrieve payment by unique reference."""
     try:
-        return (
-            Payment.objects.select_related("order", "order__user")
-            .get(reference=reference)
-        )
+        return Payment.objects.select_related("order", "order__user").get(reference=reference)
     except Payment.DoesNotExist as err:
         raise PaymentNotFoundError(f"Payment with reference '{reference}' not found.") from err
 
@@ -19,21 +15,14 @@ def get_payment_by_reference(reference: str) -> Payment:
 def get_payment_by_id(payment_id: str) -> Payment:
     """Retrieve payment by UUID."""
     try:
-        return (
-            Payment.objects.select_related("order", "order__user")
-            .get(id=payment_id)
-        )
+        return Payment.objects.select_related("order", "order__user").get(id=payment_id)
     except Payment.DoesNotExist as err:
         raise PaymentNotFoundError(f"Payment '{payment_id}' not found.") from err
 
 
 def list_order_payments(order_id: str) -> QuerySet[Payment]:
     """Retrieve all payment records associated with an order."""
-    return (
-        Payment.objects.filter(order_id=order_id)
-        .select_related("order")
-        .order_by("-created_at")
-    )
+    return Payment.objects.filter(order_id=order_id).select_related("order").order_by("-created_at")
 
 
 def list_admin_payments(

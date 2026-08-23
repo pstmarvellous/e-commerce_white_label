@@ -44,7 +44,9 @@ def list_support_tickets(
     search: str | None = None,
 ) -> QuerySet[SupportTicket]:
     """List support tickets for customer care agents with filtering."""
-    qs = SupportTicket.objects.select_related("session", "customer", "assigned_to").order_by("-created_at")
+    qs = SupportTicket.objects.select_related("session", "customer", "assigned_to").order_by(
+        "-created_at"
+    )
 
     if status:
         qs = qs.filter(status=status)

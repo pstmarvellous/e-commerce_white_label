@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
 import { StatusBadge } from '../../admin/components/StatusBadge';
-import { CheckCircle2, Clock, MapPin, Package, Search, Truck } from 'lucide-react';
+import { MapPin, Search, Truck } from 'lucide-react';
 
 export const DeliveryTrackingPage: React.FC = () => {
   const { trackingNumber: paramTracking } = useParams<{ trackingNumber: string }>();

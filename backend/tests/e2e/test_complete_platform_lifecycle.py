@@ -323,7 +323,9 @@ def test_full_cross_domain_17_step_platform_lifecycle():
         },
     }
     raw_webhook_bytes = json.dumps(webhook_payload).encode("utf-8")
-    secret_key = getattr(settings, "PAYSTACK_SECRET_KEY", "sk_test_paystack_default_secret_key").encode("utf-8")
+    secret_key = getattr(
+        settings, "PAYSTACK_SECRET_KEY", "sk_test_paystack_default_secret_key"
+    ).encode("utf-8")
     computed_signature = hmac.new(secret_key, raw_webhook_bytes, hashlib.sha512).hexdigest()
 
     anon_client = APIClient()
@@ -375,7 +377,11 @@ def test_full_cross_domain_17_step_platform_lifecycle():
         recipient=customer_user,
         recipient_email=customer_user.email,
         recipient_phone=customer_user.phone_number,
-        channels=[NotificationChannel.IN_APP, NotificationChannel.EMAIL, NotificationChannel.WHATSAPP],
+        channels=[
+            NotificationChannel.IN_APP,
+            NotificationChannel.EMAIL,
+            NotificationChannel.WHATSAPP,
+        ],
     )
     assert len(notifications) == 3
 

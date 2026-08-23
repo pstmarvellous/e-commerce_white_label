@@ -26,7 +26,8 @@ def get_active_cart(
             "product",
             "variant",
             "variant__inventory",
-        ).prefetch_related(
+        )
+        .prefetch_related(
             Prefetch(
                 "product__images",
                 queryset=ProductImage.objects.order_by("position"),
@@ -37,7 +38,8 @@ def get_active_cart(
                     "attribute_value", "attribute_value__attribute"
                 ),
             ),
-        ).order_by("created_at"),
+        )
+        .order_by("created_at"),
     )
 
     qs = Cart.objects.filter(is_active=True).prefetch_related(items_prefetch)
@@ -121,35 +123,39 @@ def get_cart_summary(cart: Cart) -> dict:
         if variant:
             for vav in variant.attribute_values.all():
                 val = vav.attribute_value
-                variant_attributes.append({
-                    "attribute_name": val.attribute.name,
-                    "attribute_code": val.attribute.code,
-                    "value": val.value,
-                    "display_value": val.display_value or val.value,
-                })
+                variant_attributes.append(
+                    {
+                        "attribute_name": val.attribute.name,
+                        "attribute_code": val.attribute.code,
+                        "value": val.value,
+                        "display_value": val.display_value or val.value,
+                    }
+                )
 
-        items_data.append({
-            "id": item.id,
-            "product_id": product.id,
-            "product_name": product.name,
-            "product_slug": product.slug,
-            "product_sku": product.sku,
-            "variant_id": variant.id if variant else None,
-            "variant_sku": variant.sku if variant else None,
-            "variant_name": variant.name if variant else None,
-            "variant_attributes": variant_attributes,
-            "quantity": item.quantity,
-            "unit_price_snapshot": item.unit_price_snapshot,
-            "live_unit_price": live_unit_price,
-            "live_line_total": line_total,
-            "price_changed": price_changed,
-            "is_in_stock": is_in_stock,
-            "available_stock": available_stock,
-            "is_active": is_item_active,
-            "image_url": image_url,
-            "created_at": item.created_at,
-            "updated_at": item.updated_at,
-        })
+        items_data.append(
+            {
+                "id": item.id,
+                "product_id": product.id,
+                "product_name": product.name,
+                "product_slug": product.slug,
+                "product_sku": product.sku,
+                "variant_id": variant.id if variant else None,
+                "variant_sku": variant.sku if variant else None,
+                "variant_name": variant.name if variant else None,
+                "variant_attributes": variant_attributes,
+                "quantity": item.quantity,
+                "unit_price_snapshot": item.unit_price_snapshot,
+                "live_unit_price": live_unit_price,
+                "live_line_total": line_total,
+                "price_changed": price_changed,
+                "is_in_stock": is_in_stock,
+                "available_stock": available_stock,
+                "is_active": is_item_active,
+                "image_url": image_url,
+                "created_at": item.created_at,
+                "updated_at": item.updated_at,
+            }
+        )
 
     return {
         "cart_id": cart.id,

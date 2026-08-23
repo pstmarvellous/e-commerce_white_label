@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
 import { ProductCard } from '../components/ProductCard';
-import { ChevronLeft, ChevronRight, Filter, Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
 
 export const ShopPage: React.FC = () => {
   const [search, setSearch] = useState('');

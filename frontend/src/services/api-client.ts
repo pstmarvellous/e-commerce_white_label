@@ -11,9 +11,17 @@ export const apiClient = axios.create({
 
 // Request interceptor to attach JWT access token
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem("access_token");
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
+  const isAuthEndpoint =
+    config.url?.includes("/auth/login/") ||
+    config.url?.includes("/auth/register/") ||
+    config.url?.includes("/auth/token/refresh/") ||
+    config.url?.includes("/auth/password-reset/");
+
+  if (!isAuthEndpoint) {
+    const token = localStorage.getItem("access_token");
+    if (token && token !== "undefined" && token !== "null" && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
   }
   return config;
 });
@@ -22,6 +30,36 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
-    return Promise.reject(error.response?.data || error.message);
+    // If a request fails with 401 due to invalid/expired token on non-login endpoints, clear stale tokens
+    if (error.response?.status === 401) {
+      const isLogin = error.config?.url?.includes("/auth/login/");
+      if (!isLogin) {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("refresh_token");
+      }
+    }
+
+    const errorData = error.response?.data;
+    if (errorData?.error) {
+      const details = errorData.error.details;
+      let detailedMsg = errorData.error.message;
+      if (details && typeof details === "object") {
+        const errorList: string[] = [];
+        for (const [key, val] of Object.entries(details)) {
+          const msg = Array.isArray(val) ? val.join(", ") : String(val);
+          errorList.push(`${key}: ${msg}`);
+        }
+        if (errorList.length > 0) {
+          detailedMsg = errorList.join(" | ");
+        }
+      }
+      const customErr: any = new Error(detailedMsg || "Request failed");
+      customErr.code = errorData.error.code;
+      customErr.details = details;
+      return Promise.reject(customErr);
+    }
+    const customErr: any = new Error(errorData?.message || error.message || "Request failed");
+    customErr.details = errorData?.details;
+    return Promise.reject(customErr);
   }
 );

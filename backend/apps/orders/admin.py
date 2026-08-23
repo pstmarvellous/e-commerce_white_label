@@ -37,7 +37,12 @@ class OrderAdmin(admin.ModelAdmin):
         "created_at",
     )
     list_filter = ("status", "payment_method", "delivery_option", "created_at")
-    search_fields = ("order_number", "customer_email", "customer_phone", "shipping_address_snapshot")
+    search_fields = (
+        "order_number",
+        "customer_email",
+        "customer_phone",
+        "shipping_address_snapshot",
+    )
     readonly_fields = (
         "order_number",
         "subtotal",

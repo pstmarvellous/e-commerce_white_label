@@ -77,7 +77,9 @@ class RefundRequestCreateSerializer(serializers.Serializer):
 
 
 class RefundApproveSerializer(serializers.Serializer):
-    approved_amount = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True, default=None)
+    approved_amount = serializers.DecimalField(
+        max_digits=12, decimal_places=2, required=False, allow_null=True, default=None
+    )
     admin_notes = serializers.CharField(required=False, allow_blank=True, default="")
 
 

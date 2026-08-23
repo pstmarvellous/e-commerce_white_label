@@ -8,12 +8,16 @@ class PaymentInitializationSerializer(serializers.Serializer):
     order_id = serializers.UUIDField(required=True)
     provider = serializers.ChoiceField(choices=PaymentProviderName.CHOICES, required=True)
     return_url = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
-    idempotency_key = serializers.CharField(max_length=255, required=False, allow_blank=True, default=None)
+    idempotency_key = serializers.CharField(
+        max_length=255, required=False, allow_blank=True, default=None
+    )
 
 
 class PaymentVerificationSerializer(serializers.Serializer):
     reference = serializers.CharField(max_length=255, required=True)
-    provider = serializers.ChoiceField(choices=PaymentProviderName.CHOICES, required=False, allow_null=True, default=None)
+    provider = serializers.ChoiceField(
+        choices=PaymentProviderName.CHOICES, required=False, allow_null=True, default=None
+    )
 
 
 class PaymentDetailSerializer(serializers.ModelSerializer):
@@ -70,5 +74,7 @@ class CODCollectionConfirmSerializer(serializers.Serializer):
 
 
 class RefundPaymentSerializer(serializers.Serializer):
-    amount = serializers.DecimalField(max_digits=12, decimal_places=2, required=False, allow_null=True, default=None)
+    amount = serializers.DecimalField(
+        max_digits=12, decimal_places=2, required=False, allow_null=True, default=None
+    )
     reason = serializers.CharField(required=True, min_length=3)

@@ -6,7 +6,7 @@ import { AdminInventoryItem } from '../types';
 import { DataTable, Column } from '../components/DataTable';
 import { Modal } from '../components/Modal';
 import { PermissionGuard } from '../auth/PermissionGuard';
-import { AlertCircle, Edit, Layers } from 'lucide-react';
+import { AlertCircle, Edit } from 'lucide-react';
 
 export const InventoryPage: React.FC = () => {
   const queryClient = useQueryClient();

@@ -224,7 +224,8 @@ export interface AdminNotificationTemplate {
   id: string;
   event_type: string;
   channel: 'EMAIL' | 'WHATSAPP' | 'IN_APP';
-  subject: string;
+  title_template?: string;
+  subject?: string;
   body_template: string;
   whatsapp_template_name?: string;
   is_active: boolean;

@@ -20,7 +20,9 @@ class InAppNotificationProvider(BaseNotificationProvider):
             return {
                 "is_success": False,
                 "provider_message_id": "",
-                "response_payload": {"error": "In-app notifications require an authenticated user recipient."},
+                "response_payload": {
+                    "error": "In-app notifications require an authenticated user recipient."
+                },
                 "error_message": "Missing authenticated recipient for in-app delivery.",
             }
 

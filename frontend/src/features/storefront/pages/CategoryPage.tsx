@@ -18,8 +18,8 @@ export const CategoryPage: React.FC = () => {
   const currentCategory = categories.find((c) => c.slug === slug);
 
   const { data: productsData, isLoading } = useQuery({
-    queryKey: storefrontKeys.products({ category_slug: slug }),
-    queryFn: () => storefrontApi.listProducts({ category_slug: slug }),
+    queryKey: storefrontKeys.products({ category: slug }),
+    queryFn: () => storefrontApi.listProducts({ category: slug }),
     enabled: !!slug,
   });
 

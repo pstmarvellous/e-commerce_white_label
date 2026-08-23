@@ -8,16 +8,11 @@ import { useAuthStore } from '../../auth/store/authStore';
 import { CartDrawer } from './CartDrawer';
 import { ChatbotWidget } from './ChatbotWidget';
 import {
-  FolderTree,
-  Headphones,
-  Heart,
-  HelpCircle,
   Menu,
   RotateCcw,
   Search,
   ShieldCheck,
   ShoppingBag,
-  Store,
   Truck,
   User,
   X,
@@ -28,7 +23,7 @@ export const StorefrontLayout: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { openCartDrawer, cartSessionId } = useCartStore();
-  const { user, isAuthenticated, clearAuth } = useAuthStore();
+  const { user, isAuthenticated } = useAuthStore();
 
   const { data: config } = useQuery({
     queryKey: storefrontKeys.config(),

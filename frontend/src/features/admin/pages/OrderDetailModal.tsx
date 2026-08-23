@@ -5,7 +5,7 @@ import { adminKeys } from '../api/query-keys';
 import { Modal } from '../components/Modal';
 import { StatusBadge } from '../components/StatusBadge';
 import { PermissionGuard } from '../auth/PermissionGuard';
-import { CheckCircle2, Clock, MapPin, PackageCheck, Truck, XCircle } from 'lucide-react';
+import { Clock, MapPin, PackageCheck, Truck, XCircle } from 'lucide-react';
 
 interface OrderDetailModalProps {
   orderId: string | null;

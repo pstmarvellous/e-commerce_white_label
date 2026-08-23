@@ -41,7 +41,9 @@ class RuleBasedMockLLMProvider(BaseLLMProvider):
             if tool_name == "search_products":
                 prods = data.get("products", [])
                 if not prods:
-                    return LLMResponse(content="I couldn't find any products matching your search criteria.")
+                    return LLMResponse(
+                        content="I couldn't find any products matching your search criteria."
+                    )
                 prod_lines = "\n".join([f"- **{p['name']}** ({p['price']})" for p in prods[:5]])
                 return LLMResponse(content=f"Here are the products I found:\n{prod_lines}")
 
@@ -51,7 +53,9 @@ class RuleBasedMockLLMProvider(BaseLLMProvider):
                 )
 
             elif tool_name == "get_order_status":
-                items_str = ", ".join([f"{it['quantity']}x {it['product_name']}" for it in data.get("items", [])])
+                items_str = ", ".join(
+                    [f"{it['quantity']}x {it['product_name']}" for it in data.get("items", [])]
+                )
                 return LLMResponse(
                     content=f"Order **{data.get('order_number')}** is currently **{data.get('status')}** (Total: {data.get('total_amount')}). Contains: {items_str}."
                 )
@@ -111,7 +115,10 @@ class RuleBasedMockLLMProvider(BaseLLMProvider):
             )
 
         # Check Human Escalation intent
-        if any(w in lower_text for w in ["human", "agent", "ticket", "escalate", "representative", "support team"]):
+        if any(
+            w in lower_text
+            for w in ["human", "agent", "ticket", "escalate", "representative", "support team"]
+        ):
             return LLMResponse(
                 tool_calls=[
                     ToolCall(
@@ -147,10 +154,31 @@ class RuleBasedMockLLMProvider(BaseLLMProvider):
             )
 
         # Check Product search / detail intent
-        if any(w in lower_text for w in ["search", "find", "looking for", "buy", "product", "shirt", "shoes", "dress", "watch", "headphones", "backpack", "jacket"]):
+        if any(
+            w in lower_text
+            for w in [
+                "search",
+                "find",
+                "looking for",
+                "buy",
+                "product",
+                "shirt",
+                "shoes",
+                "dress",
+                "watch",
+                "headphones",
+                "backpack",
+                "jacket",
+            ]
+        ):
             # Extract clean keyword
             clean_query = re.sub(r"[^\w\s]", "", lower_text)
-            clean_query = re.sub(r"\b(can|you|please|search|find|looking|for|buy|product|a|an|the|show|me)\b", "", clean_query, flags=re.IGNORECASE).strip()
+            clean_query = re.sub(
+                r"\b(can|you|please|search|find|looking|for|buy|product|a|an|the|show|me)\b",
+                "",
+                clean_query,
+                flags=re.IGNORECASE,
+            ).strip()
             return LLMResponse(
                 tool_calls=[
                     ToolCall(

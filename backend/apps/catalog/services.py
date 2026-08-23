@@ -74,7 +74,9 @@ def create_category(
         try:
             parent_category = Category.objects.get(id=parent_category_id)
         except Category.DoesNotExist as err:
-            raise CategoryNotFoundError(f"Parent category with ID '{parent_category_id}' does not exist.") from err
+            raise CategoryNotFoundError(
+                f"Parent category with ID '{parent_category_id}' does not exist."
+            ) from err
 
     category = Category.objects.create(
         name=name.strip(),
@@ -123,7 +125,9 @@ def update_category(
         try:
             category.parent_category = Category.objects.get(id=parent_category_id)
         except Category.DoesNotExist as err:
-            raise CategoryNotFoundError(f"Parent category with ID '{parent_category_id}' does not exist.") from err
+            raise CategoryNotFoundError(
+                f"Parent category with ID '{parent_category_id}' does not exist."
+            ) from err
 
     if is_active is not None:
         category.is_active = is_active
@@ -151,7 +155,9 @@ def create_attribute(
     description: str = "",
 ) -> ProductAttribute:
     """Create a new product attribute specification."""
-    final_code = code.strip() if code else generate_unique_slug(ProductAttribute, name, slug_field="code")
+    final_code = (
+        code.strip() if code else generate_unique_slug(ProductAttribute, name, slug_field="code")
+    )
     if ProductAttribute.objects.filter(code=final_code).exists():
         final_code = generate_unique_slug(ProductAttribute, final_code, slug_field="code")
 
@@ -178,7 +184,9 @@ def update_attribute(
     if code is not None and code.strip():
         final_code = code.strip()
         if ProductAttribute.objects.exclude(id=attribute.id).filter(code=final_code).exists():
-            final_code = generate_unique_slug(ProductAttribute, final_code, slug_field="code", instance_id=attribute.id)
+            final_code = generate_unique_slug(
+                ProductAttribute, final_code, slug_field="code", instance_id=attribute.id
+            )
         attribute.code = final_code
 
     if description is not None:
@@ -259,7 +267,9 @@ def create_product(
         try:
             category = Category.objects.get(id=category_id)
         except Category.DoesNotExist as err:
-            raise CategoryNotFoundError(f"Category with ID '{category_id}' does not exist.") from err
+            raise CategoryNotFoundError(
+                f"Category with ID '{category_id}' does not exist."
+            ) from err
 
     product = Product.objects.create(
         name=name.strip(),
@@ -336,7 +346,9 @@ def update_product(
         try:
             product.category = Category.objects.get(id=category_id)
         except Category.DoesNotExist as err:
-            raise CategoryNotFoundError(f"Category with ID '{category_id}' does not exist.") from err
+            raise CategoryNotFoundError(
+                f"Category with ID '{category_id}' does not exist."
+            ) from err
 
     if status is not None:
         product.status = status
@@ -395,13 +407,17 @@ def delete_product_image(product: Product, image_id: str) -> None:
     try:
         image = ProductImage.objects.get(id=image_id, product=product)
     except ProductImage.DoesNotExist as err:
-        raise ProductImageNotFoundError(f"Image with ID '{image_id}' not found on this product.") from err
+        raise ProductImageNotFoundError(
+            f"Image with ID '{image_id}' not found on this product."
+        ) from err
 
     was_primary = image.is_primary
     image.delete()
 
     if was_primary:
-        first_remaining = ProductImage.objects.filter(product=product).order_by("position", "created_at").first()
+        first_remaining = (
+            ProductImage.objects.filter(product=product).order_by("position", "created_at").first()
+        )
         if first_remaining:
             first_remaining.is_primary = True
             first_remaining.save(update_fields=["is_primary", "updated_at"])
@@ -450,15 +466,12 @@ def create_product_variant(
 
     # Rule 2: No other variant of this product can have the exact same set of attribute values
     target_attr_val_ids = {str(av.id) for av in attribute_values}
-    existing_variants = (
-        ProductVariant.objects.filter(product=product)
-        .prefetch_related("attribute_values__attribute_value")
+    existing_variants = ProductVariant.objects.filter(product=product).prefetch_related(
+        "attribute_values__attribute_value"
     )
 
     for ex_var in existing_variants:
-        existing_val_ids = {
-            str(vav.attribute_value_id) for vav in ex_var.attribute_values.all()
-        }
+        existing_val_ids = {str(vav.attribute_value_id) for vav in ex_var.attribute_values.all()}
         if existing_val_ids == target_attr_val_ids:
             raise DuplicateVariantCombinationError(
                 f"A variant with this exact combination of attribute values already exists (SKU: {ex_var.sku})."
@@ -466,7 +479,9 @@ def create_product_variant(
 
     # Auto-generate name if not provided
     if not name or not name.strip():
-        name = " / ".join(av.value for av in sorted(attribute_values, key=lambda x: x.attribute.name))
+        name = " / ".join(
+            av.value for av in sorted(attribute_values, key=lambda x: x.attribute.name)
+        )
 
     variant = ProductVariant.objects.create(
         product=product,
@@ -480,10 +495,7 @@ def create_product_variant(
 
     # Associate attribute values
     VariantAttributeValue.objects.bulk_create(
-        [
-            VariantAttributeValue(variant=variant, attribute_value=av)
-            for av in attribute_values
-        ]
+        [VariantAttributeValue(variant=variant, attribute_value=av) for av in attribute_values]
     )
 
     return variant
@@ -531,7 +543,9 @@ def update_product_variant(
             raise InvalidAttributeValueError("A variant must have at least one attribute value.")
 
         attribute_values = list(
-            ProductAttributeValue.objects.filter(id__in=attribute_value_ids).select_related("attribute")
+            ProductAttributeValue.objects.filter(id__in=attribute_value_ids).select_related(
+                "attribute"
+            )
         )
 
         if len(attribute_values) != len(attribute_value_ids):
@@ -566,10 +580,7 @@ def update_product_variant(
         # Update M2M links
         variant.attribute_values.all().delete()
         VariantAttributeValue.objects.bulk_create(
-            [
-                VariantAttributeValue(variant=variant, attribute_value=av)
-                for av in attribute_values
-            ]
+            [VariantAttributeValue(variant=variant, attribute_value=av) for av in attribute_values]
         )
 
     variant.save()

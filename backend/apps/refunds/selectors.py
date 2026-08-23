@@ -35,9 +35,16 @@ def get_refund_request_by_id(
         raise RefundRequestNotFoundError(f"Refund request '{refund_id}' not found.") from err
 
 
-def list_customer_refund_requests(user: Any) -> QuerySet[RefundRequest]:
-    """List refund requests submitted by the authenticated customer."""
-    return _refund_base_queryset().filter(Q(customer=user) | Q(order__user=user)).order_by("-created_at")
+def list_customer_refund_requests(user: Any, status: str | None = None) -> QuerySet[RefundRequest]:
+    """List refund requests submitted by the authenticated customer with optional status filtering."""
+    qs = (
+        _refund_base_queryset()
+        .filter(Q(customer=user) | Q(order__user=user))
+        .order_by("-created_at")
+    )
+    if status:
+        qs = qs.filter(status=status)
+    return qs
 
 
 def list_admin_refund_requests(
@@ -68,10 +75,7 @@ def list_admin_refund_requests(
 
 def get_order_active_refund_request(order_id: str) -> RefundRequest | None:
     """Return active pending or processing refund request for an order if one exists."""
-    return (
-        RefundRequest.objects.filter(
-            order_id=order_id,
-            status__in=["REQUESTED", "UNDER_REVIEW", "APPROVED", "PROCESSING"],
-        )
-        .first()
-    )
+    return RefundRequest.objects.filter(
+        order_id=order_id,
+        status__in=["REQUESTED", "UNDER_REVIEW", "APPROVED", "PROCESSING"],
+    ).first()

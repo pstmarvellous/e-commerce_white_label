@@ -166,7 +166,11 @@ def update_shipment_status(
 
     # Synchronize parent order state
     if status in {ShipmentStatus.PICKED_UP, ShipmentStatus.IN_TRANSIT}:
-        if order.status in {OrderStatus.PAYMENT_CONFIRMED, OrderStatus.PROCESSING, OrderStatus.PACKED}:
+        if order.status in {
+            OrderStatus.PAYMENT_CONFIRMED,
+            OrderStatus.PROCESSING,
+            OrderStatus.PACKED,
+        }:
             transition_order_status(
                 order_or_id=order,
                 to_status=OrderStatus.SHIPPED,
@@ -182,7 +186,12 @@ def update_shipment_status(
                 user=user,
             )
     elif status == ShipmentStatus.DELIVERED:
-        if order.status in {OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY, OrderStatus.PROCESSING, OrderStatus.PACKED}:
+        if order.status in {
+            OrderStatus.SHIPPED,
+            OrderStatus.OUT_FOR_DELIVERY,
+            OrderStatus.PROCESSING,
+            OrderStatus.PACKED,
+        }:
             transition_order_status(
                 order_or_id=order,
                 to_status=OrderStatus.DELIVERED,

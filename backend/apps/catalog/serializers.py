@@ -95,7 +95,9 @@ class ProductAttributeAdminCreateUpdateSerializer(serializers.Serializer):
 
 class ProductAttributeValueAdminCreateUpdateSerializer(serializers.Serializer):
     value = serializers.CharField(max_length=100, required=True)
-    display_value = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+    display_value = serializers.CharField(
+        max_length=100, required=False, allow_blank=True, default=""
+    )
     position = serializers.IntegerField(required=False, default=0)
 
 
@@ -147,9 +149,7 @@ class ProductVariantSerializer(serializers.ModelSerializer):
     attributes = VariantAttributeValueDetailSerializer(
         source="attribute_values", many=True, read_only=True
     )
-    effective_price = serializers.DecimalField(
-        max_digits=12, decimal_places=2, read_only=True
-    )
+    effective_price = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
     class Meta:
         model = ProductVariant
@@ -209,9 +209,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True, default=None)
     category_slug = serializers.CharField(source="category.slug", read_only=True, default=None)
     primary_image = serializers.SerializerMethodField()
-    effective_price = serializers.DecimalField(
-        max_digits=12, decimal_places=2, read_only=True
-    )
+    effective_price = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
     has_variants = serializers.SerializerMethodField()
 
     class Meta:
@@ -244,13 +242,17 @@ class ProductListSerializer(serializers.ModelSerializer):
                 if img.is_primary:
                     request = self.context.get("request")
                     if img.image and hasattr(img.image, "url"):
-                        return request.build_absolute_uri(img.image.url) if request else img.image.url
+                        return (
+                            request.build_absolute_uri(img.image.url) if request else img.image.url
+                        )
                     return None
             if img_list:
                 first = img_list[0]
                 request = self.context.get("request")
                 if first.image and hasattr(first.image, "url"):
-                    return request.build_absolute_uri(first.image.url) if request else first.image.url
+                    return (
+                        request.build_absolute_uri(first.image.url) if request else first.image.url
+                    )
         return None
 
     def get_has_variants(self, obj: Product) -> bool:
@@ -264,9 +266,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     images = ProductImageSerializer(many=True, read_only=True)
     variants = ProductVariantSerializer(many=True, read_only=True)
-    effective_price = serializers.DecimalField(
-        max_digits=12, decimal_places=2, read_only=True
-    )
+    effective_price = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
     class Meta:
         model = Product
@@ -301,11 +301,15 @@ class ProductAdminCreateSerializer(serializers.Serializer):
     )
     slug = serializers.SlugField(max_length=255, required=False, allow_blank=True)
     description = serializers.CharField(required=False, allow_blank=True, default="")
-    short_description = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
+    short_description = serializers.CharField(
+        max_length=500, required=False, allow_blank=True, default=""
+    )
     currency = serializers.CharField(max_length=3, required=False, default="USD")
     brand = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     category_id = serializers.UUIDField(required=False, allow_null=True)
-    status = serializers.ChoiceField(choices=ProductStatus.CHOICES, required=False, default=ProductStatus.DRAFT)
+    status = serializers.ChoiceField(
+        choices=ProductStatus.CHOICES, required=False, default=ProductStatus.DRAFT
+    )
     is_featured = serializers.BooleanField(required=False, default=False)
 
 
@@ -334,6 +338,4 @@ class ProductFilterQuerySerializer(serializers.Serializer):
     is_featured = serializers.BooleanField(required=False, allow_null=True, default=None)
     search = serializers.CharField(required=False)
     sort_by = serializers.ChoiceField(choices=ProductSortOption.CHOICES, required=False)
-    attribute_value_ids = serializers.ListField(
-        child=serializers.UUIDField(), required=False
-    )
+    attribute_value_ids = serializers.ListField(child=serializers.UUIDField(), required=False)

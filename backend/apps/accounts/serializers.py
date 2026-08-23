@@ -45,6 +45,8 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
 
 class UserProfileSerializer(serializers.ModelSerializer):
     profile = CustomerProfileSerializer(source="customer_profile", read_only=True)
+    roles = serializers.SerializerMethodField()
+    permissions = serializers.SerializerMethodField()
 
     class Meta:
         model = User
@@ -55,12 +57,37 @@ class UserProfileSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "is_active",
+            "is_staff",
+            "is_superuser",
             "is_verified",
+            "roles",
+            "permissions",
             "profile",
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "email", "is_active", "is_verified", "created_at", "updated_at")
+        read_only_fields = (
+            "id",
+            "email",
+            "is_active",
+            "is_staff",
+            "is_superuser",
+            "is_verified",
+            "roles",
+            "permissions",
+            "created_at",
+            "updated_at",
+        )
+
+    def get_roles(self, obj) -> list[str]:
+        from apps.authorization.selectors import get_user_role_codes
+
+        return sorted(get_user_role_codes(user=obj))
+
+    def get_permissions(self, obj) -> list[str]:
+        from apps.authorization.selectors import get_user_permission_codes
+
+        return sorted(get_user_permission_codes(user=obj))
 
 
 class UserProfileUpdateSerializer(serializers.Serializer):

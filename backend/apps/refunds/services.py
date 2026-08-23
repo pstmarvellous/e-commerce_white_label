@@ -52,7 +52,12 @@ def validate_refund_eligibility(
     if requested_amount <= Decimal("0.00"):
         return False, "Requested refund amount must be greater than zero.", None
 
-    if order.status in {OrderStatus.CANCELLED, OrderStatus.FAILED, OrderStatus.PENDING, OrderStatus.PAYMENT_PENDING}:
+    if order.status in {
+        OrderStatus.CANCELLED,
+        OrderStatus.FAILED,
+        OrderStatus.PENDING,
+        OrderStatus.PAYMENT_PENDING,
+    }:
         return False, f"Order in status '{order.status}' is not eligible for a refund.", None
 
     # Check refund window
@@ -188,10 +193,11 @@ def approve_and_process_refund(
     from_status = refund.status
 
     allowed_next = ALLOWED_REFUND_TRANSITIONS.get(from_status, set())
-    if RefundStatus.APPROVED not in allowed_next and from_status not in {RefundStatus.APPROVED, RefundStatus.FAILED}:
-        raise InvalidRefundStateTransitionError(
-            f"Cannot approve refund in '{from_status}' status."
-        )
+    if RefundStatus.APPROVED not in allowed_next and from_status not in {
+        RefundStatus.APPROVED,
+        RefundStatus.FAILED,
+    }:
+        raise InvalidRefundStateTransitionError(f"Cannot approve refund in '{from_status}' status.")
 
     amount_to_refund = approved_amount or refund.requested_amount
     if amount_to_refund <= Decimal("0.00"):
@@ -256,9 +262,7 @@ def reject_refund_request(
 
     allowed_next = ALLOWED_REFUND_TRANSITIONS.get(from_status, set())
     if RefundStatus.REJECTED not in allowed_next:
-        raise InvalidRefundStateTransitionError(
-            f"Cannot reject refund in '{from_status}' status."
-        )
+        raise InvalidRefundStateTransitionError(f"Cannot reject refund in '{from_status}' status.")
 
     refund.status = RefundStatus.REJECTED
     refund.rejection_reason = rejection_reason
@@ -266,7 +270,16 @@ def reject_refund_request(
         refund.admin_notes = admin_notes
     refund.resolved_at = timezone.now()
     refund.resolved_by = user
-    refund.save(update_fields=["status", "rejection_reason", "admin_notes", "resolved_at", "resolved_by", "updated_at"])
+    refund.save(
+        update_fields=[
+            "status",
+            "rejection_reason",
+            "admin_notes",
+            "resolved_at",
+            "resolved_by",
+            "updated_at",
+        ]
+    )
 
     RefundAuditLog.objects.create(
         refund_request=refund,

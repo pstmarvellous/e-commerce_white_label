@@ -1,0 +1,392 @@
+# COMMERCEFORGE
+
+# PROMPT 30 — COMPLETE END-TO-END ACCEPTANCE TESTING
+
+Perform complete end-to-end acceptance testing of the existing CommerceForge application.
+
+Do not stop at code inspection.
+
+Test actual workflows wherever the environment permits.
+
+Do not stop at the first failure.
+
+Record every failure.
+
+Identify the root cause.
+
+Fix P0 and P1 failures.
+
+Re-run the affected workflow after fixing it.
+
+==================================================
+TEST AS FOUR USER TYPES
+=======================
+
+Test as:
+
+1. Customer
+2. Store administrator
+3. Store staff or manager, where implemented
+4. Platform administrator, where implemented
+
+Do not assume every role exists.
+
+Inspect the existing authorization model and report UNKNOWN where a role or capability is not implemented.
+
+==================================================
+CUSTOMER WORKFLOW
+=================
+
+Test the complete journey:
+
+Visit storefront
+
+→ Browse products
+
+→ Browse categories where implemented
+
+→ Search or filter where implemented
+
+→ Open product
+
+→ View images
+
+→ Select valid variant
+
+→ Confirm price
+
+→ Confirm stock availability
+
+→ Add product to cart
+
+→ Modify quantity
+
+→ Remove item
+
+→ Add multiple products
+
+→ Proceed to checkout
+
+→ Enter or select delivery information
+
+→ Select delivery method
+
+→ Review calculated totals
+
+→ Select payment method
+
+→ Initialize payment
+
+→ Complete payment or payment simulation where safely supported
+
+→ Verify payment
+
+→ Return to application
+
+→ Confirm order status
+
+→ View order confirmation
+
+→ View order history
+
+→ Open order details
+
+→ Track order or delivery status where implemented
+
+Test failures during:
+
+* product browsing
+* variant selection
+* cart updates
+* checkout
+* payment initialization
+* payment verification
+* page refresh
+* duplicate submission
+* insufficient stock
+
+==================================================
+INVENTORY INTEGRITY WORKFLOW
+============================
+
+Test:
+
+Product with available stock
+
+→ Customer A begins checkout
+
+→ Customer B begins checkout
+
+→ Both attempt to purchase constrained inventory
+
+Verify:
+
+* stock cannot go negative
+* overselling does not occur
+* duplicate requests do not deduct twice
+* failed payment does not incorrectly finalize inventory allocation
+* successful payment results in correct stock state
+* cancellation behavior is correct according to existing business rules
+
+==================================================
+STORE ADMINISTRATOR WORKFLOW
+============================
+
+Test:
+
+Login
+
+→ Access store administration
+
+→ Configure store where implemented
+
+→ Create product
+
+→ Add product images
+
+→ Create attributes
+
+→ Create attribute values
+
+→ Create product variants
+
+→ Configure SKU
+
+→ Configure price
+
+→ Configure inventory
+
+→ Publish or activate product
+
+→ Confirm product appears correctly in storefront
+
+→ Modify product
+
+→ Modify price
+
+→ Modify stock
+
+→ Confirm customer-facing changes behave correctly
+
+→ Receive order
+
+→ View order
+
+→ Process order according to implemented order states
+
+→ Manage payment visibility
+
+→ Manage delivery where implemented
+
+→ Manage refund where implemented
+
+==================================================
+PAYMENT WORKFLOW
+================
+
+For each configured provider:
+
+Create order
+
+→ Initialize payment
+
+→ Process provider result
+
+→ Verify payment server-side
+
+→ Process webhook where supported
+
+→ Update payment state
+
+→ Update order state
+
+→ Trigger downstream actions
+
+Test:
+
+* success
+* failure
+* duplicate webhook
+* delayed webhook
+* duplicate verification
+* amount mismatch where safely testable
+* invalid signature where safely testable
+
+Verify that duplicate provider events do not produce duplicate business operations.
+
+==================================================
+REFUND WORKFLOW
+===============
+
+Where implemented:
+
+Open eligible order
+
+→ Request refund
+
+→ Validate eligibility
+
+→ Initiate provider refund
+
+→ Receive result
+
+→ Update refund state
+
+→ Confirm order and payment consistency
+
+Test duplicate and concurrent refund requests.
+
+==================================================
+STORE ISOLATION WORKFLOW
+========================
+
+Where multiple stores or store contexts are supported:
+
+Create or identify Store A and Store B.
+
+Verify that a user authorized only for Store A cannot:
+
+* view Store B orders
+* edit Store B products
+* modify Store B inventory
+* issue Store B refunds
+* access Store B customers where restricted
+* modify Store B configuration
+
+==================================================
+ASYNC PROCESSING WORKFLOW
+=========================
+
+Where Celery tasks are implemented:
+
+Trigger business event
+
+→ Confirm task is created
+
+→ Execute processing
+
+→ Confirm expected side effect
+
+Test:
+
+* task failure
+* retry
+* duplicate execution
+* notification failure
+
+Verify that critical transactions remain consistent.
+
+==================================================
+FRONTEND FAILURE HANDLING
+=========================
+
+For each primary workflow test:
+
+* loading
+* empty data
+* backend validation error
+* authentication error
+* authorization error
+* server error
+* network interruption where possible
+* duplicate click or submission
+
+Verify that the user receives meaningful feedback and the UI does not silently fail.
+
+==================================================
+RESULT STATUS
+=============
+
+For every workflow assign:
+
+PASS
+
+The workflow completed successfully.
+
+FAIL
+
+The workflow did not complete.
+
+PARTIAL
+
+Some parts worked but the full workflow did not.
+
+BLOCKED
+
+Testing cannot proceed because of a genuine dependency.
+
+UNKNOWN
+
+Insufficient evidence is available.
+
+==================================================
+FAILURE HANDLING
+================
+
+For every failure:
+
+1. Continue testing other workflows.
+2. Record the failure.
+3. Identify root cause.
+4. Classify severity.
+5. Fix P0 and P1 failures.
+6. Re-run the failed workflow.
+7. Check for regressions.
+
+Do not mark production readiness while a P0 workflow is failing.
+
+==================================================
+FINAL ACCEPTANCE REPORT
+=======================
+
+CUSTOMER WORKFLOW:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+STORE ADMIN WORKFLOW:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+STAFF WORKFLOW:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+PLATFORM ADMIN WORKFLOW:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+INVENTORY INTEGRITY:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+PAYMENTS:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+REFUNDS:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+ASYNC PROCESSING:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+STORE ISOLATION:
+PASS / FAIL / PARTIAL / BLOCKED / UNKNOWN
+
+P0 FAILURES:
+
+* item
+
+P1 FAILURES:
+
+* item
+
+ROOT CAUSES FIXED:
+
+* item
+
+REGRESSION TESTS ADDED:
+
+* item
+
+WORKFLOWS RE-VERIFIED:
+
+* item
+
+PRODUCTION READINESS:
+NOT READY / CONDITIONALLY READY / READY
+
+Do not mark READY while a known P0 failure exists.

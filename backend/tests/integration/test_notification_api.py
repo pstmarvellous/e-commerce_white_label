@@ -45,13 +45,22 @@ def test_customer_in_app_notifications_list_and_read_api(customer_user):
     # Seed 2 in-app notifications
     publish_business_event(
         event_type=NotificationEventType.ORDER_CREATED,
-        context_data={"customer_name": "Cust", "order_number": "ORD-111", "total_amount": Decimal("50.00")},
+        context_data={
+            "customer_name": "Cust",
+            "order_number": "ORD-111",
+            "total_amount": Decimal("50.00"),
+        },
         recipient=customer_user,
         channels=[NotificationChannel.IN_APP],
     )
     publish_business_event(
         event_type=NotificationEventType.ORDER_SHIPPED,
-        context_data={"customer_name": "Cust", "order_number": "ORD-111", "carrier": "DHL", "tracking_number": "TRK-111"},
+        context_data={
+            "customer_name": "Cust",
+            "order_number": "ORD-111",
+            "carrier": "DHL",
+            "tracking_number": "TRK-111",
+        },
         recipient=customer_user,
         channels=[NotificationChannel.IN_APP],
     )
@@ -99,11 +108,19 @@ def test_customer_mark_all_notifications_read_api(customer_user):
 def test_admin_notifications_list_and_detail_api(store_admin_user, customer_user):
     notifs = publish_business_event(
         event_type=NotificationEventType.ORDER_CREATED,
-        context_data={"customer_name": "Cust", "order_number": "ORD-333", "total_amount": Decimal("120.00")},
+        context_data={
+            "customer_name": "Cust",
+            "order_number": "ORD-333",
+            "total_amount": Decimal("120.00"),
+        },
         recipient=customer_user,
         recipient_email=customer_user.email,
         recipient_phone=customer_user.phone_number,
-        channels=[NotificationChannel.IN_APP, NotificationChannel.EMAIL, NotificationChannel.WHATSAPP],
+        channels=[
+            NotificationChannel.IN_APP,
+            NotificationChannel.EMAIL,
+            NotificationChannel.WHATSAPP,
+        ],
     )
     email_notif = next(n for n in notifs if n.channel == NotificationChannel.EMAIL)
 
@@ -230,7 +247,9 @@ def test_whatsapp_webhook_verification_and_status_updates(customer_user):
             }
         ]
     }
-    post_res = client.post("/api/v1/notifications/whatsapp/webhook/", webhook_payload, format="json")
+    post_res = client.post(
+        "/api/v1/notifications/whatsapp/webhook/", webhook_payload, format="json"
+    )
     assert post_res.status_code == status.HTTP_200_OK
     assert post_res.json()["processed_updates"] == 1
 

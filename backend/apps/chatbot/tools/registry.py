@@ -10,10 +10,16 @@ CHATBOT_TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "query": {"type": "string", "description": "Search keyword or product name."},
-                    "category": {"type": "string", "description": "Optional category name or slug."},
+                    "category": {
+                        "type": "string",
+                        "description": "Optional category name or slug.",
+                    },
                     "min_price": {"type": "number", "description": "Minimum product price."},
                     "max_price": {"type": "number", "description": "Maximum product price."},
-                    "limit": {"type": "integer", "description": "Maximum number of results to return (default 5)."},
+                    "limit": {
+                        "type": "integer",
+                        "description": "Maximum number of results to return (default 5).",
+                    },
                 },
                 "required": ["query"],
             },
@@ -100,8 +106,14 @@ CHATBOT_TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "subject": {"type": "string", "description": "Short summary of customer issue."},
-                    "description": {"type": "string", "description": "Detailed explanation of customer inquiry or problem."},
+                    "subject": {
+                        "type": "string",
+                        "description": "Short summary of customer issue.",
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Detailed explanation of customer inquiry or problem.",
+                    },
                     "priority": {
                         "type": "string",
                         "enum": ["LOW", "MEDIUM", "HIGH", "URGENT"],

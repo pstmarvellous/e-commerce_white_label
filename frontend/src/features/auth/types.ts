@@ -38,6 +38,8 @@ export interface User {
   phone_number?: string;
   is_active: boolean;
   is_verified: boolean;
+  is_staff?: boolean;
+  is_superuser?: boolean;
   roles?: RoleCode[];
   permissions?: PermissionCode[];
   created_at: string;

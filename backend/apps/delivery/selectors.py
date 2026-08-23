@@ -9,7 +9,9 @@ from .models import DeliveryEvent, Shipment
 def _shipment_base_queryset() -> QuerySet[Shipment]:
     events_prefetch = Prefetch(
         "events",
-        queryset=DeliveryEvent.objects.select_related("created_by").order_by("occurred_at", "created_at"),
+        queryset=DeliveryEvent.objects.select_related("created_by").order_by(
+            "occurred_at", "created_at"
+        ),
     )
     return Shipment.objects.select_related("order", "order__user").prefetch_related(events_prefetch)
 

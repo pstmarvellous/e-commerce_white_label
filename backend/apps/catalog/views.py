@@ -97,7 +97,9 @@ class PublicProductListView(APIView):
         filter_serializer.is_valid(raise_exception=True)
         data = filter_serializer.validated_data
 
-        attr_val_ids = request.query_params.getlist("attribute_value_ids") or data.get("attribute_value_ids")
+        attr_val_ids = request.query_params.getlist("attribute_value_ids") or data.get(
+            "attribute_value_ids"
+        )
 
         products = list_products(
             category_slug_or_id=data.get("category"),
@@ -176,7 +178,9 @@ class AdminCategoryListCreateView(APIView):
             slug=data.get("slug"),
             description=data.get("description", ""),
             image=data.get("image"),
-            parent_category_id=str(data["parent_category_id"]) if data.get("parent_category_id") else None,
+            parent_category_id=str(data["parent_category_id"])
+            if data.get("parent_category_id")
+            else None,
             is_active=data.get("is_active", True),
         )
         return Response(
@@ -486,7 +490,9 @@ class AdminProductVariantListCreateView(APIView):
 
     def get(self, request: Request, product_id: str) -> Response:
         product = get_product_by_id(product_id=product_id)
-        variants = product.variants.all().prefetch_related("attribute_values__attribute_value__attribute")
+        variants = product.variants.all().prefetch_related(
+            "attribute_values__attribute_value__attribute"
+        )
         serializer = ProductVariantSerializer(variants, many=True)
         return Response({"success": True, "data": serializer.data})
 
@@ -531,7 +537,9 @@ class AdminProductVariantDetailView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
 
-        attr_ids = [str(i) for i in data["attribute_value_ids"]] if "attribute_value_ids" in data else None
+        attr_ids = (
+            [str(i) for i in data["attribute_value_ids"]] if "attribute_value_ids" in data else None
+        )
         clear_base_price = "base_price" in data and data["base_price"] is None
         clear_sale_price = "sale_price" in data and data["sale_price"] is None
 

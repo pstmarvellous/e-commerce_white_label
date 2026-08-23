@@ -8,7 +8,7 @@ import { storefrontKeys } from '../api/query-keys';
 import { useCartStore } from '../store/cartStore';
 import { useAuthStore } from '../../auth/store/authStore';
 import { zodResolver } from '../../admin/components/ZodResolver';
-import { CheckCircle2, Lock, ShieldCheck, Truck } from 'lucide-react';
+import { Lock } from 'lucide-react';
 
 const checkoutSchema = z.object({
   customer_email: z.string().email('Please enter a valid email address'),

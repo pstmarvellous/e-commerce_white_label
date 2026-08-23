@@ -51,7 +51,8 @@ def get_or_create_chat_session(
         session = ChatSession.objects.create(
             user=user if (user and user.is_authenticated) else None,
             session_key=session_key or uuid.uuid4().hex,
-            customer_email=customer_email or (user.email if (user and user.is_authenticated) else ""),
+            customer_email=customer_email
+            or (user.email if (user and user.is_authenticated) else ""),
             status=ChatSessionStatus.ACTIVE,
         )
     return session
@@ -103,7 +104,11 @@ def process_user_message(
     if response.tool_calls:
         # Record Assistant message with tool calls
         tool_call_dicts = [
-            {"id": tc.id, "type": "function", "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)}}
+            {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.name, "arguments": json.dumps(tc.arguments)},
+            }
             for tc in response.tool_calls
         ]
         ChatMessage.objects.create(
@@ -133,7 +138,12 @@ def process_user_message(
         # 5. Get final assistant synthesis after tool execution
         updated_history = ChatMessage.objects.filter(session=session).order_by("created_at")
         updated_llm_messages = [
-            {"role": m.role.lower(), "content": m.content, "name": m.name, "tool_call_id": m.tool_call_id}
+            {
+                "role": m.role.lower(),
+                "content": m.content,
+                "name": m.name,
+                "tool_call_id": m.tool_call_id,
+            }
             for m in updated_history
         ]
 
@@ -170,7 +180,11 @@ def create_support_ticket_from_session(
     user: Any | None = None,
 ) -> SupportTicket:
     """Create a support ticket escalating conversation to human customer care queue."""
-    email = customer_email or session.customer_email or (user.email if user else "guest@commerceforge.local")
+    email = (
+        customer_email
+        or session.customer_email
+        or (user.email if user else "guest@commerceforge.local")
+    )
     name = customer_name or (f"{user.first_name} {user.last_name}".strip() if user else "Customer")
 
     ticket = SupportTicket.objects.create(

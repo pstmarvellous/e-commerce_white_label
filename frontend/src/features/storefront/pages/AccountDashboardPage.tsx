@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../../auth/store/authStore';
-import { Headphones, MapPin, Package, RotateCcw, User } from 'lucide-react';
+import { Headphones, MapPin, Package, RotateCcw } from 'lucide-react';
 
 export const AccountDashboardPage: React.FC = () => {
   const { user } = useAuthStore();

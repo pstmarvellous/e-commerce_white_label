@@ -24,7 +24,12 @@ def _get_inventory_instance_locked(variant_or_inventory: Any) -> Inventory:
     if isinstance(variant_or_inventory, ProductVariant):
         inventory, created = Inventory.objects.select_for_update().get_or_create(
             variant=variant_or_inventory,
-            defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+            defaults={
+                "quantity": 0,
+                "reserved_quantity": 0,
+                "low_stock_threshold": 5,
+                "is_trackable": True,
+            },
         )
         return inventory
 
@@ -40,7 +45,12 @@ def _get_inventory_instance_locked(variant_or_inventory: Any) -> Inventory:
             if variant:
                 inventory, _ = Inventory.objects.select_for_update().get_or_create(
                     variant=variant,
-                    defaults={"quantity": 0, "reserved_quantity": 0, "low_stock_threshold": 5, "is_trackable": True},
+                    defaults={
+                        "quantity": 0,
+                        "reserved_quantity": 0,
+                        "low_stock_threshold": 5,
+                        "is_trackable": True,
+                    },
                 )
                 return inventory
             raise InventoryNotFoundError(f"Inventory for '{identifier}' not found.") from err
@@ -316,7 +326,13 @@ def bulk_reserve_stock(
     for var_or_inv, qty in items:
         if qty <= 0:
             raise InvalidStockOperationError("All item quantities must be greater than zero.")
-        inv_id = var_or_inv.id if isinstance(var_or_inv, Inventory) else var_or_inv.inventory.id if hasattr(var_or_inv, "inventory") else str(var_or_inv)
+        inv_id = (
+            var_or_inv.id
+            if isinstance(var_or_inv, Inventory)
+            else var_or_inv.inventory.id
+            if hasattr(var_or_inv, "inventory")
+            else str(var_or_inv)
+        )
         resolved_pairs.append((str(inv_id), var_or_inv, qty))
 
     # Sort by ID to enforce lock ordering

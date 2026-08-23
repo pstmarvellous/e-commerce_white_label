@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { ChatMessageItem } from '../types';
-import { Bot, Headphones, MessageSquare, Send, X } from 'lucide-react';
+import { Bot, Send, X } from 'lucide-react';
 
 export const ChatbotWidget: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);

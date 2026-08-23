@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { storefrontApi } from '../api/storefront-api';
 import { storefrontKeys } from '../api/query-keys';
-import { HelpCircle, Mail, MessageSquare, Phone, RotateCcw, ShieldCheck, Truck } from 'lucide-react';
+import { Mail, MessageSquare, Phone } from 'lucide-react';
 
 export const CustomerSupportPage: React.FC = () => {
   const { data: config } = useQuery({

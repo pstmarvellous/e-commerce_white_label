@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api/admin-api';
 import { adminKeys } from '../api/query-keys';
 import { StatCard } from '../components/StatCard';
-import { BarChart3, TrendingUp, Users, Eye } from 'lucide-react';
+import { BarChart3, TrendingUp, Eye } from 'lucide-react';
 
 export const AnalyticsPage: React.FC = () => {
   const { data: metrics } = useQuery({

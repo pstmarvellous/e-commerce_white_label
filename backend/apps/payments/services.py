@@ -130,7 +130,9 @@ def verify_and_confirm_payment(
     verified_currency = verify_result.get("currency")
     if verified_currency and verified_currency.upper() != payment.currency.upper():
         payment.status = PaymentStatus.FAILED
-        payment.error_message = f"Currency mismatch: Expected {payment.currency}, received {verified_currency}."
+        payment.error_message = (
+            f"Currency mismatch: Expected {payment.currency}, received {verified_currency}."
+        )
         payment.save(update_fields=["status", "error_message", "updated_at"])
         raise PaymentValidationError(
             f"Payment currency mismatch. Expected: {payment.currency}, Verified: {verified_currency}"
@@ -230,7 +232,9 @@ def confirm_cod_payment_collection(
     """
     payment = _get_payment_instance_locked(payment_or_reference)
     if payment.provider != PaymentProviderName.CASH_ON_DELIVERY:
-        raise PaymentValidationError("This operation is only applicable to Cash on Delivery payments.")
+        raise PaymentValidationError(
+            "This operation is only applicable to Cash on Delivery payments."
+        )
 
     if payment.status == PaymentStatus.SUCCEEDED:
         return payment
@@ -240,7 +244,14 @@ def confirm_cod_payment_collection(
     payment.save(update_fields=["status", "paid_at", "updated_at"])
 
     order = payment.order
-    if order.status in {OrderStatus.PENDING, OrderStatus.PAYMENT_PENDING, OrderStatus.PROCESSING, OrderStatus.PACKED, OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY}:
+    if order.status in {
+        OrderStatus.PENDING,
+        OrderStatus.PAYMENT_PENDING,
+        OrderStatus.PROCESSING,
+        OrderStatus.PACKED,
+        OrderStatus.SHIPPED,
+        OrderStatus.OUT_FOR_DELIVERY,
+    }:
         transition_order_status(
             order_or_id=order,
             to_status=OrderStatus.PAYMENT_CONFIRMED,
@@ -265,7 +276,9 @@ def refund_order_payment(
     payment = _get_payment_instance_locked(payment_or_id)
 
     if payment.status not in {PaymentStatus.SUCCEEDED, PaymentStatus.PARTIALLY_REFUNDED}:
-        raise PaymentValidationError("Only succeeded or partially refunded payments can be refunded.")
+        raise PaymentValidationError(
+            "Only succeeded or partially refunded payments can be refunded."
+        )
 
     refund_amount = amount or payment.refundable_amount
     if refund_amount <= 0:
